@@ -1,0 +1,110 @@
+# Film Emulator
+
+## Film Stock
+
+### Cinestill 800T
+
+```bash
+# Use a built-in lighting preset
+python stock/cinestill_800t.py street.jpg --preset night
+python stock/cinestill_800t.py beach.jpg --preset daylight -o beach_cool.jpg
+python stock/cinestill_800t.py beach.jpg --preset warm-filter -o beach_warm.jpg
+python stock/cinestill_800t.py diner.jpg --preset fluorescent
+
+# Start from a preset, then tweak a single parameter or override the matrix
+python stock/cinestill_800t.py concert.jpg --preset pushed --grain 0.045
+python stock/cinestill_800t.py photo.jpg --preset daylight --matrix "0.88 0.02 -0.02; -0.01 0.98 0.04; -0.02 0.06 1.16"
+```
+
+#### Lighting Presets
+
+|   Preset Name   |                   Intended Lighting / Look                   |              Color Matrix (R, G, B rows)              |                           Halation & Grain Tuning                           |
+|:---------------:|:------------------------------------------------------------:|:-----------------------------------------------------:|:---------------------------------------------------------------------------:|
+| `night` (default) | Streetlights, neon, indoor tungsten (3200K)                  | 0.99, 0.02, -0.01 / -0.01, 0.99, 0.02 / -0.01, 0.03, 1.00 | Strong halation (0.70, 0.78 threshold) on bright lights/neon; medium grain (0.035). |
+| `daylight`        | Unfiltered sun/overcast (5500K — strong blue cast)           | 0.88, 0.02, -0.02 / -0.01, 0.98, 0.04 / -0.02, 0.06, 1.16 | High threshold (0.90) with cool highlights/shadows; light grain (0.025).            |
+| `warm-filter`     | Daylight shot with an 85B warming filter                     | 1.04, 0.02, -0.02 / 0.00, 0.99, 0.01 / -0.02, 0.02, 0.94  | Balanced highlights (0.85 threshold, 0.55 strength); neutral shadows & natural skin.|
+| `fluorescent`     | Overhead office/convenience store tubes (green spike)        | 0.98, 0.03, -0.01 / 0.01, 0.94, 0.03 / -0.01, 0.04, 1.02  | Tames harsh green spike while keeping heavy halation (0.75) and grain (0.040).      |
+| `pushed`          | Pushed +1 or +2 stops in development (gritty, high contrast) | 1.00, 0.03, -0.03 / -0.02, 1.01, 0.02 / -0.02, 0.05, 1.03 | Higher contrast (1.28), aggressive halation (0.85, 0.74 threshold), coarse grain (0.055). |
+
+
+### Kodachrome
+
+```bash
+# Default Kodachrome 64 look
+python stock/kodachrome.py portrait.jpg -o portrait_k64.jpg
+
+# Ultra-fine Kodachrome 25 for landscapes and travel shots
+python stock/kodachrome.py canyon.jpg --preset k25 -o canyon_k25.jpg
+
+# Vintage projected slide look
+python stock/kodachrome.py family.jpg --preset faded-slide -o vintage_slide.jpg
+
+# Override the matrix or subtractive dye density directly from the CLI
+python stock/kodachrome.py car.jpg --preset k64 --density 0.25 --matrix "1.05, 0.02, -0.05; -0.01, 0.97, 0.03; -0.02, 0.04, 0.96"
+```
+
+
+#### Lighting Presets
+
+|  Preset Name  |                             Era / Stock Emulated                            |              Color Matrix (R, G, B rows)             |                                    Tone & Grain Tuning                                    |
+|:-------------:|:---------------------------------------------------------------------------:|:----------------------------------------------------:|:-----------------------------------------------------------------------------------------:|
+| `k64` (default) | Kodachrome 64 (1970s–80s) — Rich reds, crisp whites, muted greens          | 1.05, 0.02, -0.05 / -0.01, 0.97, 0.03 / -0.02, 0.04, 0.96 | High slide contrast (1.28), deep blacks (0.004), subtractive density (0.20), fine grain (0.016). |
+| `k25`           | Kodachrome 25 — Ultra-fine grain, neutral whites, punchy travel slide look | 1.05, 0.01, -0.05 / -0.01, 0.99, 0.02 / -0.02, 0.03, 0.99 | Higher contrast (1.34), deep saturation (0.22), razor-fine grain (0.010, blur 0.35).             |
+| `k200`          | Kodachrome 200 — Grittier photojournalism stock with warmer shadow bias    | 1.05, 0.03, -0.04 / 0.01, 0.96, 0.02 / -0.02, 0.04, 0.95  | Slightly lifted blacks (0.010), warm shadows, pronounced clumpy grain (0.034, blur 0.80).        |
+| `golden-hour`   | Warm late-afternoon sunlight with rich amber highlights and deep blue skies| 1.08, 0.03, -0.06 / 0.01, 0.97, 0.01 / -0.03, 0.03, 0.94  | Warm highlight tint, deep cool shadow contrast, fine grain (0.016).                              |
+| `faded-slide`   | Light-projected vintage slide (subtle cyan-dye fade / warm drift)          | 1.04, 0.03, -0.02 / 0.00, 0.97, 0.02 / -0.01, 0.03, 0.92  | Lifted shadows (0.024), gentler contrast (1.12), lower saturation (0.08).                        |
+
+
+### Kodak Portra 400
+
+```bash
+# Default daylight Portra 400 look (Noritsu scanner profile)
+python stock/portra_400.py portrait.jpg -o portrait_portra.jpg
+
+# Airy pastel wedding/portrait look (+1 stop overexposed)
+python stock/portra_400.py bride.jpg --preset overexposed -o bride_pastel.jpg
+
+# Fuji Frontier scanner look with cooler mint shadows
+python stock/portra_400.py park.jpg --preset frontier -o park_frontier.jpg
+
+# Custom matrix or highlight roll-off override
+python stock/portra_400.py sunset.jpg --preset golden-hour --rolloff 1.2 --matrix "1.06, 0.03, -0.04; 0.01, 0.99, -0.01; -0.02, 0.02, 0.94"
+```
+
+#### Lighting Presets
+
+| Preset Name         | Lab Scanner / Look Emulated                                                                   | Color Matrix (R, G, B rows)                          | Tone & Grain Tuning                                                                                       |
+|---------------------|-----------------------------------------------------------------------------------------------|------------------------------------------------------|-----------------------------------------------------------------------------------------------------------|
+| `portra400` (default) | Standard Daylight (Noritsu style) — Balanced warm skin, neutral shadows, creamy highlights    | 1.02, 0.02, -0.03 / 0.00, 0.99, 0.01 / -0.02, 0.03, 0.97  | Gentle contrast (1.06), smooth highlight shoulder (0.85), fine T-Grain (0.020).                           |
+| `frontier`            | Fuji Frontier Scanner Look — Airy pastel greens, slightly cooler/minty shadows, luminous skin | 1.02, 0.03, -0.04 / -0.01, 1.01, 0.01 / -0.02, 0.04, 0.97 | Slight exposure lift (+0.10 EV), mint-cool shadows, contrast (1.10), fine grain (0.020).                  |
+| `overexposed`         | Rated at ISO 200 (+1 stop overexposed) — Signature airy, pastel wedding/portrait look         | 1.02, 0.02, -0.03 / 0.01, 0.99, 0.00 / -0.01, 0.02, 0.98  | +0.40 EV lift into smooth shoulder (1.15), pastel saturation (0.94), lower contrast (0.96), fine grain (0.014). |
+| `golden-hour`         | Warm Backlit Sunset — Glowing amber highlights with warm, open shadows                        | 1.06, 0.03, -0.04 / 0.01, 0.99, -0.01 / -0.02, 0.02, 0.94 | Warm highlight and shadow tints, smooth highlight shoulder (0.95), fine grain (0.020).                    |
+| `pushed`              | Pushed +1 Stop (ISO 800) — Punchier contrast and deeper colors for indoor/low light           | 1.04, 0.02, -0.04 / -0.01, 0.99, 0.02 / -0.02, 0.03, 0.97 | Higher contrast (1.18), deeper blacks (0.010), coarser pushed grain (0.032, blur 0.68).                   |
+
+
+### Kodak Ektar 100
+
+```bash
+# Default daylight landscape Ektar 100 look
+python stock/ektar_100.py mountains.jpg -o mountains_ektar.jpg
+
+# Rich sunset / red-rock desert tones
+python stock/ektar_100.py desert.jpg --preset golden-hour -o desert_ektar.jpg
+
+# Tamed red/magenta channel for outdoor portraits
+python stock/ektar_100.py portrait.jpg --preset portrait-safe -o portrait_ektar.jpg
+
+# Override matrix and subtractive dye density directly from the CLI
+python stock/ektar_100.py car.jpg --preset ektar100 --density 0.28 --matrix "1.07, 0.01, -0.06; -0.02, 1.01, 0.01; -0.03, 0.03, 1.02"
+```
+
+
+#### Lighting Presets
+
+|     Preset Name    |                                Scene / Look Emulated                                |              Color Matrix (R, G, B rows)              |                                   Tone & Grain Tuning                                   |
+|:------------------:|:-----------------------------------------------------------------------------------:|:-----------------------------------------------------:|:---------------------------------------------------------------------------------------:|
+| `ektar100` (default) | Classic Daylight Landscape — Deep cyan-blues, velvety reds, crisp cool-neutral whites | 1.07, 0.01, -0.06 / -0.02, 1.01, 0.01 / -0.03, 0.03, 1.02 | Punchy S-curve (1.22), strong subtractive dye density (0.22), cool shade, ultra-fine grain (0.009). |
+| `golden-hour`        | Sunset / Red Rock / Desert — Rich crimson-amber highlights with cool cobalt shadows | 1.09, 0.02, -0.06 / -0.01, 0.99, 0.01 / -0.03, 0.02, 0.98 | Deep warm highlight tint, cool blue shadow contrast, ultra-fine grain (0.009).                      |
+| `coastal`            | Ocean & Sky (High-Key Daylight) — Deep cyan-blues, clean crisp whites, vibrant hues | 1.04, 0.01, -0.04 / -0.02, 1.01, 0.02 / -0.02, 0.04, 1.03 | Higher highlight roll-off (0.95) to hold cloud and sea-foam detail, clean cool whites.              |
+| `portrait-safe`      | Skin-Tone Tamed — Pulls back red/magenta cross-talk for outdoor portraits           | 1.01, 0.02, -0.02 / 0.00, 1.00, 0.00 / -0.02, 0.02, 1.00  | Gentler contrast (1.12) and lower subtractive density (0.12) so skin stays natural.                 |
+| `overexposed`        | Rated at ISO 50 (+1 stop) — Open shadows and smooth highlights with vibrant color   | 1.05, 0.02, -0.05 / -0.01, 1.00, 0.01 / -0.02, 0.03, 1.01 | +0.35 EV lift into smooth shoulder (1.05), open shadows (0.016), near-zero grain (0.006).           |

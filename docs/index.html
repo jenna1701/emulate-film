@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analog Film Stock Emulator</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #171a21;
+      --border: #2a2f3d;
+      --text: #e6e8ee;
+      --muted: #9aa3b2;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --btn-secondary: #252a37;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 1.25rem 2rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: 0.02em;
+    }
+    header span {
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+    .container {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      min-height: calc(100vh - 68px);
+    }
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 1.5rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    select, input[type="number"], input[type="file"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.55rem 0.7rem;
+      font-size: 0.9rem;
+      width: 100%;
+    }
+    select:focus, input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .stock-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 0;
+      background: rgba(255,255,255,0.03);
+      padding: 0.6rem 0.75rem;
+      border-radius: 6px;
+      border-left: 3px solid var(--accent);
+    }
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.4rem;
+    }
+    .matrix-grid input {
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      padding: 0.45rem;
+    }
+    .params-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    .tint-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.35rem;
+    }
+    .tint-row input {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      padding: 0.4rem;
+      text-align: center;
+    }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-top: 0.5rem;
+      position: sticky;
+      bottom: 0;
+      background: var(--panel);
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+    }
+    .download-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.55rem;
+    }
+    button {
+      border: none;
+      border-radius: 6px;
+      padding: 0.7rem 0.85rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #111;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+    .btn-secondary {
+      background: var(--btn-secondary);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: #303748;
+    }
+    .workspace {
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      background: radial-gradient(circle at center, #161922 0%, #0f1115 100%);
+    }
+    .canvas-wrapper {
+      max-width: 100%;
+      max-height: 78vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      background: rgba(0,0,0,0.25);
+    }
+    canvas {
+      max-width: 100%;
+      max-height: 74vh;
+      height: auto;
+      width: auto;
+      display: none;
+      border-radius: 4px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+    }
+    .placeholder {
+      color: var(--muted);
+      text-align: center;
+      padding: 4rem 2rem;
+    }
+    .status-bar {
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+    }
+    .toggle-compare {
+      font-size: 0.8rem;
+      padding: 0.35rem 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Analog Film Stock Emulator</h1>
+    <span>Full-resolution client-side photochemical pipeline &bull; Zero server uploads</span>
+  </header>
+
+  <div class="container">
+    <aside class="sidebar">
+      <div class="control-group">
+        <label for="imageUpload">1. Upload Image</label>
+        <input type="file" id="imageUpload" accept="image/*" />
+      </div>
+
+      <div class="control-group">
+        <label for="stockSelect">2. Film Stock</label>
+        <select id="stockSelect"></select>
+        <p id="stockDesc" class="stock-desc"></p>
+      </div>
+
+      <div class="control-group">
+        <label for="presetSelect">3. Preset</label>
+        <select id="presetSelect"></select>
+      </div>
+
+      <div class="control-group">
+        <label>3&times;3 RGB Color Cross-Talk Matrix</label>
+        <div class="matrix-grid" id="matrixGrid"></div>
+      </div>
+
+      <div class="params-grid">
+        <div class="control-group">
+          <label for="paramExposureEv">Exposure (EV)</label>
+          <input type="number" id="paramExposureEv" step="0.05" />
+        </div>
+        <div class="control-group">
+          <label for="paramContrast">Contrast (S-Curve)</label>
+          <input type="number" id="paramContrast" step="0.01" />
+        </div>
+        <div class="control-group">
+          <label for="paramBlackLift">Black Lift (Toe)</label>
+          <input type="number" id="paramBlackLift" step="0.002" />
+        </div>
+        <div class="control-group">
+          <label for="paramDensity">Subtractive Density</label>
+          <input type="number" id="paramDensity" step="0.01" />
+        </div>
+        <div class="control-group">
+          <label for="paramSatBoost">Saturation Boost</label>
+          <input type="number" id="paramSatBoost" step="0.01" />
+        </div>
+        <div class="control-group">
+          <label for="paramRolloff">Highlight Roll-off</label>
+          <input type="number" id="paramRolloff" step="0.05" />
+        </div>
+        <div class="control-group">
+          <label for="paramGrain">Grain Amount</label>
+          <input type="number" id="paramGrain" step="0.002" />
+        </div>
+        <div class="control-group">
+          <label for="paramHalationThresh">Halation Threshold</label>
+          <input type="number" id="paramHalationThresh" step="0.01" min="0" max="1" />
+        </div>
+        <div class="control-group">
+          <label for="paramHalationStrength">Halation Strength</label>
+          <input type="number" id="paramHalationStrength" step="0.05" min="0" />
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label>Shadow Split-Tone (R, G, B)</label>
+        <div class="tint-row">
+          <input type="number" id="shadowR" step="0.002" />
+          <input type="number" id="shadowG" step="0.002" />
+          <input type="number" id="shadowB" step="0.002" />
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label>Highlight Split-Tone (R, G, B)</label>
+        <div class="tint-row">
+          <input type="number" id="highR" step="0.002" />
+          <input type="number" id="highG" step="0.002" />
+          <input type="number" id="highB" step="0.002" />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="applyBtn" class="btn-primary" disabled>Apply Film Stock</button>
+        <div class="download-row">
+          <button id="downloadPngBtn" class="btn-secondary" disabled>Download PNG (Lossless)</button>
+          <button id="downloadJpgBtn" class="btn-secondary" disabled>Download JPG (98%)</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <div class="canvas-wrapper">
+        <div id="placeholder" class="placeholder">
+          Select an image from the sidebar to begin emulating film stocks.
+        </div>
+        <canvas id="previewCanvas"></canvas>
+      </div>
+      <div class="status-bar">
+        <span id="statusText">No image loaded</span>
+        <button id="compareBtn" class="btn-secondary toggle-compare" style="display:none;">
+          Hold to Compare Original
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const FILM_STOCKS = {
+  "cinestill800t": {
+    "label": "Cinestill 800T",
+    "description": "Tungsten-balanced motion picture stock (remjet removed) with red-orange halation and cyan shadows.",
+    "default_preset": "night",
+    "presets": {
+      "night": {
+        "label": "Night (3200K Tungsten)",
+        "matrix": [
+          0.99,
+          0.02,
+          -0.01,
+          -0.01,
+          0.99,
+          0.02,
+          -0.01,
+          0.03,
+          1.0
+        ],
+        "exposure_ev": 0.0,
+        "contrast": 1.14,
+        "black_lift": 0.018,
+        "highlight_rolloff": 0.75,
+        "subtractive_sat": 0.0,
+        "sat_boost": 1.0,
+        "halation_threshold": 0.78,
+        "halation_strength": 0.7,
+        "shadow_tint": [
+          -0.012,
+          0.018,
+          0.028
+        ],
+        "highlight_tint": [
+          0.015,
+          0.008,
+          -0.005
+        ],
+        "grain": 0.035,
+        "grain_blur": 0.6,
+        "chroma_noise": 0.25
+      },
+      "daylight": {
+        "label": "Daylight (Unfiltered 5500K)",
+        "matrix": [
+          0.88,
+          0.02,
+          -0.02,
+          -0.01,
+          0.98,
+          0.04,
+          -0.02,
+          0.06,
+          1.16
+        ],
+        "exposure_ev": 0.0,
+        "contrast": 1.12,
+        "black_lift": 0.018,
+        "highlight_rolloff": 0.85,
+        "subtractive_sat": 0.0,
+        "sat_boost": 1.0,
+        "halation_threshold": 0.9,
+        "halation_strength": 0.45,
+        "shadow_tint": [
+          -0.018,
+          0.014,
+          0.038
+        ],
+        "highlight_tint": [
+          -0.012,
+          0.002,
+          0.02
+        ],
+        "grain": 0.025,
+        "grain_blur": 0.55,
+        "chroma_noise": 0.25
+      },
+      "warm-filter": {
+        "label": "Warm Filter (85B Daylight)",
+        "matrix": [
+          1.04,
+          0.02,
+          -0.02,
+          0.0,
+          0.99,
+          0.01,
+          -0.02,
+          0.02,
+          0.94
+        ],
+        "exposure_ev": 0.0,
+        "contrast": 1.12,
+        "black_lift": 0.018,
+        "highlight_rolloff": 0.85,
+        "subtractive_sat": 0.0,
+        "sat_boost": 1.0,
+        "halation_threshold": 0.85,
+        "halation_strength": 0.55,
+        "shadow_tint": [
+          -0.004,
+          0.004,
+          0.006
+        ],
+        "highlight_tint": [
+          0.016,
+          0.008,
+          -0.006
+        ],
+        "grain": 0.03,
+        "grain_blur": 0.58,
+        "chroma_noise": 0.25
+      },
+      "fluorescent": {
+        "label": "Fluorescent (Store / Office)",
+        "matrix": [
+          0.98,
+          0.03,
+          -0.01,
+          0.01,
+          0.94,
+          0.03,
+          -0.01,
+          0.04,
+          1.02
+        ],
+        "exposure_ev": 0.0,
+        "contrast": 1.15,
+        "black_lift": 0.02,
+        "highlight_rolloff": 0.75,
+        "subtractive_sat": 0.0,
+        "sat_boost": 1.0,
+        "halation_threshold": 0.78,
+        "halation_strength": 0.75,
+        "shadow_tint": [
+          -0.01,
+          0.01,
+          0.022
+        ],
+        "highlight_tint": [
+          0.01,
+          0.005,
+          -0.004
+        ],
+        "grain": 0.04,
+        "grain_blur": 0.62,
+        "chroma_noise": 0.25
+      },
+      "pushed": {
+        "label": "Pushed (+1/+2 Stops)",
+        "matrix": [
+          1.0,
+          0.03,
+          -0.03,
+          -0.02,
+          1.01,
+          0.02,
+          -0.02,
+          0.05,
+          1.03
+        ],
+        "exposure_ev": 0.0,
+        "contrast": 1.28,
+        "black_lift": 0.012,
+        "highlight_rolloff": 0.65,
+        "subtractive_sat": 0.0,
+        "sat_boost": 1.0,
+        "halation_threshold": 0.74,
+        "halation_strength": 0.85,
+        "shadow_tint": [
+          -0.015,
+          0.02,
+          0.032
+        ],
+        "highlight_tint": [
+          0.018,
+          0.008,
+          -0.006
+        ],
+        "grain": 0.055,
+        "grain_blur": 0.78,
+        "chroma_noise": 0.25
+      }
+    }
+  },
+  "kodachrome": {
+    "label": "Kodachrome",
+    "description": "Classic K-14 color reversal slide film with dense blacks, crisp whites, muted greens, and rich reds.",
+    "default_preset": "k64",
+    "presets": {
+      "k64": {
+        "label": "Kodachrome 64 (Classic)",
+        "matrix": [
+          1.05,
+          0.02,
+          -0.05,
+          -0.01,
+          0.97,
+          0.03,
+          -0.02,
+          0.04,
+          0.96
+        ],
+        "exposure_ev": 0.0,
+        "contrast": 1.28,
+        "black_lift": 0.004,
+        "highlight_rolloff": 0.0,
+        "subtractive_sat": 0.2,
+        "sat_boost": 1.12,
+        "halation_threshold": 1.0,
+        "halation_strength": 0.0,
+        "shadow_tint": [
+          -0.004,
+          0.002,
+          0.008
+        ],
+        "highlight_tint": [
+          0.008,
+          0.004,
+          -0.005
+        ],
+        "grain": 0.016,
+        "grain_blur": 0.45,
+        "chroma_noise": 0.18
+      },
+      "k25": {
+        "label": "Kodachrome 25 (Ultra-Fine)",
+        "matrix": [
+          1.05,
+          0.01,
+          -0.05,
+          -0.01,
+          0.99,
+          0.02,
+          -0.02,
+          0.03,
+          0.99
+        ],
+        "exposure_ev": 0.0,
+        "contrast": 1.34,
+        "black_lift": 0.003,
+        "highlight_rolloff": 0.0,
+        "subtractive_sat": 0.22,
+        "sat_boost": 1.15,
+        "halation_threshold": 1.0,
+        "halation_strength": 0.0,
+        "shadow_tint": [
+          -0.004,
+          0.001,
+          0.007
+        ],
+        "highlight_tint": [
+          0.005,
+          0.003,
+          -0.003
+        ],
+        "grain": 0.01,
+        "grain_blur": 0.35,
+        "chroma_noise": 0.18
+      },
+      "k200": {
+        "label": "Kodachrome 200 (Photojournalism)",
+        "matrix": [
+          1.05,
+          0.03,
+          -0.04,
+          0.01,
+          0.96,
+          0.02,
+          -0.02,
+          0.04,
+          0.95
+        ],
+        "exposure_ev": 0.0,
+        "contrast": 1.24,
+        "black_lift": 0.01,
+        "highlight_rolloff": 0.0,
+        "subtractive_sat": 0.18,
+        "sat_boost": 1.1,
+        "halation_threshold": 1.0,
+        "halation_strength": 0.0,
+        "shadow_tint": [
+          0.01,
+          0.004,
+          -0.004
+        ],
+        "highlight_tint": [
+          0.014,
+          0.007,
+          -0.008
+        ],
+        "grain": 0.034,
+        "grain_blur": 0.8,
+        "chroma_noise": 0.18
+      },
+      "golden-hour": {
+        "label": "Golden Hour",
+        "matrix": [
+          1.08,
+          0.03,
+          -0.06,
+          0.01,
+          0.97,
+          0.01,
+          -0.03,
+          0.03,
+          0.94
+        ],
+        "exposure_ev": 0.0,
+        "contrast": 1.26,
+        "black_lift": 0.005,
+        "highlight_rolloff": 0.0,
+        "subtractive_sat": 0.2,
+        "sat_boost": 1.14,
+        "halation_threshold": 1.0,
+        "halation_strength": 0.0,
+        "shadow_tint": [
+          -0.01,
+          0.004,
+          0.015
+        ],
+        "highlight_tint": [
+          0.024,
+          0.012,
+          -0.014
+        ],
+        "grain": 0.016,
+        "grain_blur": 0.45,
+        "chroma_noise": 0.18
+      },
+      "faded-slide": {
+        "label": "Projected Vintage Slide",
+        "matrix": [
+          1.04,
+          0.03,
+          -0.02,
+          0.0,
+          0.97,
+          0.02,
+          -0.01,
+          0.03,
+          0.92
+        ],
+        "exposure_ev": 0.0,
+        "contrast": 1.12,
+        "black_lift": 0.024,
+        "highlight_rolloff": 0.0,
+        "subtractive_sat": 0.08,
+        "sat_boost": 0.94,
+        "halation_threshold": 1.0,
+        "halation_strength": 0.0,
+        "shadow_tint": [
+          0.014,
+          0.006,
+          -0.004
+        ],
+        "highlight_tint": [
+          0.02,
+          0.012,
+          -0.01
+        ],
+        "grain": 0.02,
+        "grain_blur": 0.5,
+        "chroma_noise": 0.18
+      }
+    }
+  },
+  "portra400": {
+    "label": "Kodak Portra 400",
+    "description": "Professional daylight color negative film with warm skin tones, creamy highlight roll-off, and fine T-Grain.",
+    "default_preset": "portra400",
+    "presets": {
+      "portra400": {
+        "label": "Standard Daylight (Noritsu)",
+        "matrix": [
+          1.02,
+          0.02,
+          -0.03,
+          0.0,
+          0.99,
+          0.01,
+          -0.02,
+          0.03,
+          0.97
+        ],
+        "exposure_ev": 0.0,
+        "contrast": 1.06,
+        "black_lift": 0.016,
+        "highlight_rolloff": 0.85,
+        "subtractive_sat": 0.08,
+        "sat_boost": 1.03,
+        "halation_threshold": 1.0,
+        "halation_strength": 0.0,
+        "shadow_tint": [
+          0.003,
+          0.002,
+          0.0
+        ],
+        "highlight_tint": [
+          0.012,
+          0.007,
+          -0.005
+        ],
+        "grain": 0.02,
+        "grain_blur": 0.48,
+        "chroma_noise": 0.2
+      },
+      "frontier": {
+        "label": "Fuji Frontier Scanner",
+        "matrix": [
+          1.02,
+          0.03,
+          -0.04,
+          -0.01,
+          1.01,
+          0.01,
+          -0.02,
+          0.04,
+          0.97
+        ],
+        "exposure_ev": 0.1,
+        "contrast": 1.1,
+        "black_lift": 0.02,
+        "highlight_rolloff": 0.9,
+        "subtractive_sat": 0.06,
+        "sat_boost": 1.04,
+        "halation_threshold": 1.0,
+        "halation_strength": 0.0,
+        "shadow_tint": [
+          -0.005,
+          0.01,
+          0.008
+        ],
+        "highlight_tint": [
+          0.01,
+          0.006,
+          -0.004
+        ],
+        "grain": 0.02,
+        "grain_blur": 0.48,
+        "chroma_noise": 0.2
+      },
+      "overexposed": {
+        "label": "Overexposed +1 Stop (ISO 200 Pastel)",
+        "matrix": [
+          1.02,
+          0.02,
+          -0.03,
+          0.01,
+          0.99,
+          0.0,
+          -0.01,
+          0.02,
+          0.98
+        ],
+        "exposure_ev": 0.4,
+        "contrast": 0.96,
+        "black_lift": 0.022,
+        "highlight_rolloff": 1.15,
+        "subtractive_sat": 0.04,
+        "sat_boost": 0.94,
+        "halation_threshold": 1.0,
+        "halation_strength": 0.0,
+        "shadow_tint": [
+          0.004,
+          0.003,
+          0.002
+        ],
+        "highlight_tint": [
+          0.012,
+          0.008,
+          -0.003
+        ],
+        "grain": 0.014,
+        "grain_blur": 0.42,
+        "chroma_noise": 0.2
+      },
+      "golden-hour": {
+        "label": "Golden Hour",
+        "matrix": [
+          1.06,
+          0.03,
+          -0.04,
+          0.01,
+          0.99,
+          -0.01,
+          -0.02,
+          0.02,
+          0.94
+        ],
+        "exposure_ev": 0.05,
+        "contrast": 1.08,
+        "black_lift": 0.015,
+        "highlight_rolloff": 0.95,
+        "subtractive_sat": 0.1,
+        "sat_boost": 1.05,
+        "halation_threshold": 1.0,
+        "halation_strength": 0.0,
+        "shadow_tint": [
+          0.008,
+          0.004,
+          -0.003
+        ],
+        "highlight_tint": [
+          0.024,
+          0.013,
+          -0.012
+        ],
+        "grain": 0.02,
+        "grain_blur": 0.48,
+        "chroma_noise": 0.2
+      },
+      "pushed": {
+        "label": "Pushed +1 Stop (ISO 800)",
+        "matrix": [
+          1.04,
+          0.02,
+          -0.04,
+          -0.01,
+          0.99,
+          0.02,
+          -0.02,
+          0.03,
+          0.97
+        ],
+        "exposure_ev": 0.0,
+        "contrast": 1.18,
+        "black_lift": 0.01,
+        "highlight_rolloff": 0.75,
+        "subtractive_sat": 0.12,
+        "sat_boost": 1.08,
+        "halation_threshold": 1.0,
+        "halation_strength": 0.0,
+        "shadow_tint": [
+          0.002,
+          0.004,
+          0.004
+        ],
+        "highlight_tint": [
+          0.014,
+          0.008,
+          -0.006
+        ],
+        "grain": 0.032,
+        "grain_blur": 0.68,
+        "chroma_noise": 0.2
+      }
+    }
+  },
+  "ektar100": {
+    "label": "Kodak Ektar 100",
+    "description": "Ultra-fine-grain daylight color negative film with high subtractive saturation, deep cyan-blues, and velvety reds.",
+    "default_preset": "ektar100",
+    "presets": {
+      "ektar100": {
+        "label": "Classic Daylight Landscape",
+        "matrix": [
+          1.07,
+          0.01,
+          -0.06,
+          -0.02,
+          1.01,
+          0.01,
+          -0.03,
+          0.03,
+          1.02
+        ],
+        "exposure_ev": 0.0,
+        "contrast": 1.22,
+        "black_lift": 0.008,
+        "highlight_rolloff": 0.8,
+        "subtractive_sat": 0.22,
+        "sat_boost": 1.18,
+        "halation_threshold": 1.0,
+        "halation_strength": 0.0,
+        "shadow_tint": [
+          -0.012,
+          0.004,
+          0.02
+        ],
+        "highlight_tint": [
+          0.004,
+          0.002,
+          -0.002
+        ],
+        "grain": 0.009,
+        "grain_blur": 0.35,
+        "chroma_noise": 0.15
+      },
+      "golden-hour": {
+        "label": "Golden Hour / Red Rock",
+        "matrix": [
+          1.09,
+          0.02,
+          -0.06,
+          -0.01,
+          0.99,
+          0.01,
+          -0.03,
+          0.02,
+          0.98
+        ],
+        "exposure_ev": 0.0,
+        "contrast": 1.24,
+        "black_lift": 0.006,
+        "highlight_rolloff": 0.85,
+        "subtractive_sat": 0.24,
+        "sat_boost": 1.2,
+        "halation_threshold": 1.0,
+        "halation_strength": 0.0,
+        "shadow_tint": [
+          -0.014,
+          0.005,
+          0.022
+        ],
+        "highlight_tint": [
+          0.024,
+          0.011,
+          -0.014
+        ],
+        "grain": 0.009,
+        "grain_blur": 0.35,
+        "chroma_noise": 0.15
+      },
+      "coastal": {
+        "label": "Coastal / Ocean & Sky",
+        "matrix": [
+          1.04,
+          0.01,
+          -0.04,
+          -0.02,
+          1.01,
+          0.02,
+          -0.02,
+          0.04,
+          1.03
+        ],
+        "exposure_ev": 0.0,
+        "contrast": 1.2,
+        "black_lift": 0.01,
+        "highlight_rolloff": 0.95,
+        "subtractive_sat": 0.2,
+        "sat_boost": 1.16,
+        "halation_threshold": 1.0,
+        "halation_strength": 0.0,
+        "shadow_tint": [
+          -0.012,
+          0.007,
+          0.02
+        ],
+        "highlight_tint": [
+          0.0,
+          0.002,
+          0.004
+        ],
+        "grain": 0.009,
+        "grain_blur": 0.35,
+        "chroma_noise": 0.15
+      },
+      "portrait-safe": {
+        "label": "Portrait-Safe (Tamed Reds)",
+        "matrix": [
+          1.01,
+          0.02,
+          -0.02,
+          0.0,
+          1.0,
+          0.0,
+          -0.02,
+          0.02,
+          1.0
+        ],
+        "exposure_ev": 0.0,
+        "contrast": 1.12,
+        "black_lift": 0.012,
+        "highlight_rolloff": 0.85,
+        "subtractive_sat": 0.12,
+        "sat_boost": 1.06,
+        "halation_threshold": 1.0,
+        "halation_strength": 0.0,
+        "shadow_tint": [
+          -0.003,
+          0.003,
+          0.005
+        ],
+        "highlight_tint": [
+          0.008,
+          0.005,
+          -0.003
+        ],
+        "grain": 0.01,
+        "grain_blur": 0.35,
+        "chroma_noise": 0.15
+      },
+      "overexposed": {
+        "label": "Overexposed +1 Stop (ISO 50)",
+        "matrix": [
+          1.05,
+          0.02,
+          -0.05,
+          -0.01,
+          1.0,
+          0.01,
+          -0.02,
+          0.03,
+          1.01
+        ],
+        "exposure_ev": 0.35,
+        "contrast": 1.08,
+        "black_lift": 0.016,
+        "highlight_rolloff": 1.05,
+        "subtractive_sat": 0.14,
+        "sat_boost": 1.08,
+        "halation_threshold": 1.0,
+        "halation_strength": 0.0,
+        "shadow_tint": [
+          -0.006,
+          0.005,
+          0.01
+        ],
+        "highlight_tint": [
+          0.006,
+          0.004,
+          -0.002
+        ],
+        "grain": 0.006,
+        "grain_blur": 0.32,
+        "chroma_noise": 0.15
+      }
+    }
+  }
+};
+
+    const stockSelect = document.getElementById("stockSelect");
+    const presetSelect = document.getElementById("presetSelect");
+    const stockDesc = document.getElementById("stockDesc");
+    const matrixGrid = document.getElementById("matrixGrid");
+    const imageUpload = document.getElementById("imageUpload");
+    const applyBtn = document.getElementById("applyBtn");
+    const downloadPngBtn = document.getElementById("downloadPngBtn");
+    const downloadJpgBtn = document.getElementById("downloadJpgBtn");
+    const compareBtn = document.getElementById("compareBtn");
+    const canvas = document.getElementById("previewCanvas");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const placeholder = document.getElementById("placeholder");
+    const statusText = document.getElementById("statusText");
+
+    let originalImageData = null;
+    let processedImageData = null;
+    let uploadedBaseName = "image";
+    let currentGrainBlur = 0.5;
+    let currentChromaNoise = 0.2;
+
+    const matrixInputs = [];
+    for (let i = 0; i < 9; i++) {
+      const inp = document.createElement("input");
+      inp.type = "number";
+      inp.step = "0.01";
+      matrixGrid.appendChild(inp);
+      matrixInputs.push(inp);
+    }
+
+    Object.entries(FILM_STOCKS).forEach(([key, stock]) => {
+      const opt = document.createElement("option");
+      opt.value = key;
+      opt.textContent = stock.label;
+      stockSelect.appendChild(opt);
+    });
+
+    function populatePresets(stockKey) {
+      const stock = FILM_STOCKS[stockKey];
+      stockDesc.textContent = stock.description;
+      presetSelect.innerHTML = "";
+      Object.entries(stock.presets).forEach(([pKey, preset]) => {
+        const opt = document.createElement("option");
+        opt.value = pKey;
+        opt.textContent = preset.label;
+        presetSelect.appendChild(opt);
+      });
+      presetSelect.value = stock.default_preset;
+      loadPresetValues(stockKey, stock.default_preset);
+    }
+
+    function loadPresetValues(stockKey, presetKey) {
+      const p = FILM_STOCKS[stockKey].presets[presetKey];
+      p.matrix.forEach((val, idx) => {
+        matrixInputs[idx].value = val;
+      });
+      document.getElementById("paramExposureEv").value = p.exposure_ev ?? 0.0;
+      document.getElementById("paramContrast").value = p.contrast;
+      document.getElementById("paramBlackLift").value = p.black_lift;
+      document.getElementById("paramDensity").value = p.subtractive_sat;
+      document.getElementById("paramSatBoost").value = p.sat_boost;
+      document.getElementById("paramRolloff").value = p.highlight_rolloff;
+      document.getElementById("paramGrain").value = p.grain;
+      document.getElementById("paramHalationThresh").value = p.halation_threshold;
+      document.getElementById("paramHalationStrength").value = p.halation_strength;
+
+      document.getElementById("shadowR").value = p.shadow_tint[0];
+      document.getElementById("shadowG").value = p.shadow_tint[1];
+      document.getElementById("shadowB").value = p.shadow_tint[2];
+
+      document.getElementById("highR").value = p.highlight_tint[0];
+      document.getElementById("highG").value = p.highlight_tint[1];
+      document.getElementById("highB").value = p.highlight_tint[2];
+
+      currentGrainBlur = p.grain_blur ?? 0.5;
+      currentChromaNoise = p.chroma_noise ?? 0.2;
+    }
+
+    stockSelect.addEventListener("change", () => populatePresets(stockSelect.value));
+    presetSelect.addEventListener("change", () => loadPresetValues(stockSelect.value, presetSelect.value));
+    populatePresets(stockSelect.value);
+
+    // Load image without browser color-space alteration
+    imageUpload.addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const dotIdx = file.name.lastIndexOf(".");
+      uploadedBaseName = dotIdx > 0 ? file.name.substring(0, dotIdx) : file.name;
+
+      try {
+        const bitmap = await createImageBitmap(file, { colorSpaceConversion: "none" });
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+        ctx.drawImage(bitmap, 0, 0);
+        bitmap.close();
+      } catch {
+        // Fallback for older browsers
+        const url = URL.createObjectURL(file);
+        const img = await new Promise((res, rej) => {
+          const i = new Image();
+          i.onload = () => res(i);
+          i.onerror = rej;
+          i.src = url;
+        });
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0);
+        URL.revokeObjectURL(url);
+      }
+
+      originalImageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      processedImageData = null;
+
+      placeholder.style.display = "none";
+      canvas.style.display = "block";
+      applyBtn.disabled = false;
+      downloadPngBtn.disabled = true;
+      downloadJpgBtn.disabled = true;
+      compareBtn.style.display = "none";
+      statusText.textContent = `Loaded ${file.name} (${canvas.width}x${canvas.height})`;
+    });
+
+    // O(1)-per-pixel 1D sliding-window box blur pass (clamped boundary)
+    function boxBlurPass(src, dst, w, h, radius) {
+      const temp = new Float32Array(w * h);
+      const inv = 1.0 / (2 * radius + 1);
+
+      // Horizontal pass
+      for (let y = 0; y < h; y++) {
+        const row = y * w;
+        let acc = src[row] * (radius + 1);
+        for (let x = 1; x <= radius; x++) {
+          acc += src[row + Math.min(w - 1, x)];
+        }
+        for (let x = 0; x < w; x++) {
+          temp[row + x] = acc * inv;
+          const addIdx = Math.min(w - 1, x + radius + 1);
+          const remIdx = Math.max(0, x - radius);
+          acc += src[row + addIdx] - src[row + remIdx];
+        }
+      }
+
+      // Vertical pass
+      for (let x = 0; x < w; x++) {
+        let acc = temp[x] * (radius + 1);
+        for (let y = 1; y <= radius; y++) {
+          acc += temp[Math.min(h - 1, y) * w + x];
+        }
+        for (let y = 0; y < h; y++) {
+          dst[y * w + x] = acc * inv;
+          const addIdx = Math.min(h - 1, y + radius + 1);
+          const remIdx = Math.max(0, y - radius);
+          acc += temp[addIdx * w + x] - temp[remIdx * w + x];
+        }
+      }
+    }
+
+    // Separable Gaussian Blur: exact kernel for small sigma, 3-pass O(1) box blur for large sigma
+    function gaussianBlur2D(src, w, h, sigma) {
+      if (sigma <= 0.05) return new Float32Array(src);
+
+      if (sigma > 2.5) {
+        // Kovesi 3-pass box blur radii approximating Gaussian(sigma) in O(w*h) time
+        const n = 3;
+        const wIdeal = Math.sqrt((12.0 * sigma * sigma) / n + 1.0);
+        let wl = Math.floor(wIdeal);
+        if (wl % 2 === 0) wl--;
+        const wu = wl + 2;
+        const mIdeal = (12.0 * sigma * sigma - n * wl * wl - 4 * n * wl - 3 * n) / (-4 * wl - 4);
+        const m = Math.round(mIdeal);
+
+        let a = new Float32Array(src);
+        let b = new Float32Array(w * h);
+        for (let pass = 0; pass < n; pass++) {
+          const boxWidth = pass < m ? wl : wu;
+          const radius = Math.max(1, (boxWidth - 1) >> 1);
+          boxBlurPass(a, b, w, h, radius);
+          const swap = a; a = b; b = swap;
+        }
+        return a;
+      }
+
+      const radius = Math.max(1, Math.ceil(sigma * 4.0));
+      const kernel = new Float32Array(radius * 2 + 1);
+      let sum = 0;
+      const s2 = 2.0 * sigma * sigma;
+      for (let i = -radius; i <= radius; i++) {
+        const v = Math.exp(-(i * i) / s2);
+        kernel[i + radius] = v;
+        sum += v;
+      }
+      for (let i = 0; i < kernel.length; i++) kernel[i] /= sum;
+
+      const temp = new Float32Array(w * h);
+      const dst = new Float32Array(w * h);
+
+      // Horizontal pass (clamped boundary)
+      for (let y = 0; y < h; y++) {
+        const rowOffset = y * w;
+        for (let x = 0; x < w; x++) {
+          let acc = 0;
+          for (let k = -radius; k <= radius; k++) {
+            const sx = Math.min(w - 1, Math.max(0, x + k));
+            acc += src[rowOffset + sx] * kernel[k + radius];
+          }
+          temp[rowOffset + x] = acc;
+        }
+      }
+
+      // Vertical pass
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          let acc = 0;
+          for (let k = -radius; k <= radius; k++) {
+            const sy = Math.min(h - 1, Math.max(0, y + k));
+            acc += temp[sy * w + x] * kernel[k + radius];
+          }
+          dst[y * w + x] = acc;
+        }
+      }
+      return dst;
+    }
+
+    // High-quality Mulberry32 + Box-Muller PRNG (eliminates 2D LCG grid patterns)
+    function createRng(seed) {
+      let a = seed >>> 0;
+      function nextUniform() {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296.0;
+      }
+      return function nextGaussian() {
+        let u1 = nextUniform();
+        while (u1 <= 1e-7) u1 = nextUniform();
+        const u2 = nextUniform();
+        return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+      };
+    }
+
+    function srgbToLinear(c) {
+      c = Math.min(1, Math.max(0, c));
+      return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    }
+
+    function linearToSrgb(c) {
+      c = Math.min(1, Math.max(0, c));
+      return c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1.0 / 2.4) - 0.055;
+    }
+
+    function clamp01(v) {
+      return v < 0 ? 0 : (v > 1 ? 1 : v);
+    }
+
+    function readNum(id, fallback) {
+      const v = parseFloat(document.getElementById(id).value);
+      return Number.isFinite(v) ? v : fallback;
+    }
+
+    function softShoulder(x, knee, headroom) {
+      if (x <= knee) return x < 0 ? 0 : x;
+      return knee + headroom * Math.tanh((x - knee) / headroom);
+    }
+
+    applyBtn.addEventListener("click", () => {
+      if (!originalImageData) return;
+
+      statusText.textContent = "Processing film emulation...";
+      applyBtn.disabled = true;
+
+      setTimeout(() => {
+        const t0 = performance.now();
+        const w = originalImageData.width;
+        const h = originalImageData.height;
+        const nPixels = w * h;
+        const srcBytes = originalImageData.data;
+
+        const m = matrixInputs.map(inp => {
+          const v = parseFloat(inp.value);
+          return Number.isFinite(v) ? v : 0;
+        });
+        const exposureEv = readNum("paramExposureEv", 0.0);
+        const contrast = readNum("paramContrast", 1.0);
+        const blackLift = Math.min(0.5, Math.max(0.0, readNum("paramBlackLift", 0.0)));
+        const density = readNum("paramDensity", 0.0);
+        const satBoost = readNum("paramSatBoost", 1.0);
+        const rolloff = readNum("paramRolloff", 0.0);
+        const grainAmount = readNum("paramGrain", 0.0);
+        const halationThresh = Math.min(1.0, Math.max(0.0, readNum("paramHalationThresh", 1.0)));
+        const halationStrength = Math.max(0.0, readNum("paramHalationStrength", 0.0));
+
+        const shadowTint = [
+          readNum("shadowR", 0),
+          readNum("shadowG", 0),
+          readNum("shadowB", 0),
+        ];
+        const highTint = [
+          readNum("highR", 0),
+          readNum("highG", 0),
+          readNum("highB", 0),
+        ];
+
+        const rBuf = new Float32Array(nPixels);
+        const gBuf = new Float32Array(nPixels);
+        const bBuf = new Float32Array(nPixels);
+        const evGain = exposureEv !== 0.0 ? Math.pow(2.0, exposureEv) : 1.0;
+
+        // Convert to linear light + apply optional exposure lift
+        for (let i = 0; i < nPixels; i++) {
+          const j = i * 4;
+          rBuf[i] = srgbToLinear(srcBytes[j] / 255.0) * evGain;
+          gBuf[i] = srgbToLinear(srcBytes[j + 1] / 255.0) * evGain;
+          bBuf[i] = srgbToLinear(srcBytes[j + 2] / 255.0) * evGain;
+        }
+
+        // Step 1: Optional Halation in linear light (max-channel so red/blue neon triggers halation)
+        if (halationStrength > 0 && halationThresh < 1.0) {
+          const thresh = Math.min(0.999, halationThresh);
+          const denom = 1.0 - thresh;
+          const highlights = new Float32Array(nPixels);
+          for (let i = 0; i < nPixels; i++) {
+            const intensity = Math.max(rBuf[i], gBuf[i], bBuf[i]);
+            highlights[i] = intensity > thresh ? (intensity - thresh) / denom : 0.0;
+          }
+
+          const scale = Math.max(w, h) / 1000.0;
+          const tight = gaussianBlur2D(highlights, w, h, 4.0 * scale);
+          const wide = gaussianBlur2D(highlights, w, h, 18.0 * scale);
+
+          for (let i = 0; i < nPixels; i++) {
+            const glow = 0.6 * tight[i] + 0.4 * wide[i];
+            rBuf[i] += glow * 1.00 * halationStrength;
+            gBuf[i] += glow * 0.18 * halationStrength;
+            bBuf[i] += glow * 0.02 * halationStrength;
+          }
+        }
+
+        const useContrast = contrast > 1e-4;
+        const sigLow = useContrast ? 1.0 / (1.0 + Math.exp(contrast * 3.0)) : 0.0;
+        const sigHigh = useContrast ? 1.0 / (1.0 + Math.exp(-contrast * 3.0)) : 1.0;
+        const sigSpan = sigHigh - sigLow;
+        const knee = rolloff > 0 ? 1.0 / (1.0 + rolloff) : 1.0;
+        const headroom = 1.0 - knee;
+        const scaleLift = 1.0 - blackLift;
+
+        let grainR = null, grainG = null, grainB = null;
+        if (grainAmount > 0) {
+          const rng = createRng(42);
+          const rawR = new Float32Array(nPixels);
+          const rawG = new Float32Array(nPixels);
+          const rawB = new Float32Array(nPixels);
+          for (let i = 0; i < nPixels; i++) {
+            const mono = rng();
+            rawR[i] = mono + rng() * currentChromaNoise;
+            rawG[i] = mono + rng() * currentChromaNoise;
+            rawB[i] = mono + rng() * currentChromaNoise;
+          }
+          const resScale = Math.min(2.5, Math.max(0.5, Math.max(w, h) / 1500.0));
+          const grainSigma = currentGrainBlur * resScale;
+          grainR = gaussianBlur2D(rawR, w, h, grainSigma);
+          grainG = gaussianBlur2D(rawG, w, h, grainSigma);
+          grainB = gaussianBlur2D(rawB, w, h, grainSigma);
+        }
+
+        const outData = ctx.createImageData(w, h);
+        const outBytes = outData.data;
+
+        for (let i = 0; i < nPixels; i++) {
+          let lr = rBuf[i], lg = gBuf[i], lb = bBuf[i];
+
+          // 2. 3x3 Color Matrix in linear light (no premature upper clip)
+          let nr = Math.max(0, m[0] * lr + m[1] * lg + m[2] * lb);
+          let ng = Math.max(0, m[3] * lr + m[4] * lg + m[5] * lb);
+          let nb = Math.max(0, m[6] * lr + m[7] * lg + m[8] * lb);
+
+          // 3. C2-Continuous Highlight Shoulder in linear light
+          if (rolloff > 0.0) {
+            nr = softShoulder(nr, knee, headroom);
+            ng = softShoulder(ng, knee, headroom);
+            nb = softShoulder(nb, knee, headroom);
+          }
+
+          let r = linearToSrgb(nr);
+          let g = linearToSrgb(ng);
+          let b = linearToSrgb(nb);
+
+          // 4. Chroma-Weighted Subtractive Saturation
+          if (satBoost !== 1.0 || density > 0.0) {
+            const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            r = clamp01(lum + (r - lum) * satBoost);
+            g = clamp01(lum + (g - lum) * satBoost);
+            b = clamp01(lum + (b - lum) * satBoost);
+
+            const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+            const darken = 1.0 - density * Math.pow(chroma, 1.4);
+            r = clamp01(r * darken);
+            g = clamp01(g * darken);
+            b = clamp01(b * darken);
+          }
+
+          // 5. Characteristic H&D S-Curve + Black Lift
+          if (useContrast) {
+            r = (1.0 / (1.0 + Math.exp(-contrast * 6.0 * (r - 0.5))) - sigLow) / sigSpan;
+            g = (1.0 / (1.0 + Math.exp(-contrast * 6.0 * (g - 0.5))) - sigLow) / sigSpan;
+            b = (1.0 / (1.0 + Math.exp(-contrast * 6.0 * (b - 0.5))) - sigLow) / sigSpan;
+          }
+
+          r = blackLift + r * scaleLift;
+          g = blackLift + g * scaleLift;
+          b = blackLift + b * scaleLift;
+
+          // 6. Split-Toning
+          const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          const sMask = Math.pow(clamp01(1.0 - lum), 2.2);
+          const hMask = Math.pow(clamp01(lum), 2.2);
+
+          r = clamp01(r + sMask * shadowTint[0] + hMask * highTint[0]);
+          g = clamp01(g + sMask * shadowTint[1] + hMask * highTint[1]);
+          b = clamp01(b + sMask * shadowTint[2] + hMask * highTint[2]);
+
+          // 7. Resolution-Scaled Midtone-Weighted Film Grain
+          if (grainAmount > 0) {
+            const gLum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            const weight = 4.0 * gLum * (1.0 - gLum) * grainAmount;
+            r = clamp01(r + grainR[i] * weight);
+            g = clamp01(g + grainG[i] * weight);
+            b = clamp01(b + grainB[i] * weight);
+          }
+
+          const j = i * 4;
+          outBytes[j] = Math.round(r * 255);
+          outBytes[j + 1] = Math.round(g * 255);
+          outBytes[j + 2] = Math.round(b * 255);
+          outBytes[j + 3] = srcBytes[j + 3];
+        }
+
+        processedImageData = outData;
+        ctx.putImageData(processedImageData, 0, 0);
+
+        const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
+        statusText.textContent = `Applied ${FILM_STOCKS[stockSelect.value].label} (${presetSelect.value}) at ${w}x${h} in ${elapsed}s`;
+        applyBtn.disabled = false;
+        downloadPngBtn.disabled = false;
+        downloadJpgBtn.disabled = false;
+        compareBtn.style.display = "inline-block";
+      }, 20);
+    });
+
+    compareBtn.addEventListener("mousedown", () => {
+      if (originalImageData) ctx.putImageData(originalImageData, 0, 0);
+    });
+    compareBtn.addEventListener("mouseup", () => {
+      if (processedImageData) ctx.putImageData(processedImageData, 0, 0);
+    });
+    compareBtn.addEventListener("mouseleave", () => {
+      if (processedImageData) ctx.putImageData(processedImageData, 0, 0);
+    });
+    compareBtn.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      if (originalImageData) ctx.putImageData(originalImageData, 0, 0);
+    });
+    compareBtn.addEventListener("touchend", () => {
+      if (processedImageData) ctx.putImageData(processedImageData, 0, 0);
+    });
+
+    function triggerDownload(mimeType, ext, quality) {
+      if (!processedImageData) return;
+      const stockKey = stockSelect.value;
+      const presetKey = presetSelect.value;
+      const filename = `${uploadedBaseName}_${stockKey}_${presetKey}.${ext}`;
+
+      canvas.toBlob((blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, mimeType, quality);
+    }
+
+    downloadPngBtn.addEventListener("click", () => triggerDownload("image/png", "png", 1.0));
+    downloadJpgBtn.addEventListener("click", () => triggerDownload("image/jpeg", "jpg", 0.98));
+  </script>
+</body>
+</html>
