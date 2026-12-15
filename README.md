@@ -1,5 +1,7 @@
 # Film Emulator
 
+Go to [https://jenna1701.github.io/emulate-film/](https://jenna1701.github.io/emulate-film/) to access the web app.
+
 ## Film Stock
 
 ### Cinestill 800T
@@ -80,6 +82,36 @@ python stock/portra_400.py sunset.jpg --preset golden-hour --rolloff 1.2 --matri
 | `overexposed`         | Rated at ISO 200 (+1 stop overexposed) — Signature airy, pastel wedding/portrait look         | 1.02, 0.02, -0.03 / 0.01, 0.99, 0.00 / -0.01, 0.02, 0.98  | +0.40 EV lift into smooth shoulder (1.15), pastel saturation (0.94), lower contrast (0.96), fine grain (0.014). |
 | `golden-hour`         | Warm Backlit Sunset — Glowing amber highlights with warm, open shadows                        | 1.06, 0.03, -0.04 / 0.01, 0.99, -0.01 / -0.02, 0.02, 0.94 | Warm highlight and shadow tints, smooth highlight shoulder (0.95), fine grain (0.020).                    |
 | `pushed`              | Pushed +1 Stop (ISO 800) — Punchier contrast and deeper colors for indoor/low light           | 1.04, 0.02, -0.04 / -0.01, 0.99, 0.02 / -0.02, 0.03, 0.97 | Higher contrast (1.18), deeper blacks (0.010), coarser pushed grain (0.032, blur 0.68).                   |
+
+
+### Kodak Portra 160
+
+```bash
+# Default daylight portrait Portra 160 look (Noritsu style)
+python stock/portra_160.py portrait.jpg -o portrait_portra160.jpg
+
+# Clean, color-accurate studio strobe / fashion look
+python stock/portra_160.py fashion.jpg --preset studio -o fashion_studio.jpg
+
+# Airy pastel wedding/editorial look (+1 stop overexposed, rated at ISO 80)
+python stock/portra_160.py bride.jpg --preset overexposed -o bride_pastel.jpg
+
+# Bright midday sun / beach with strong highlight roll-off
+python stock/portra_160.py beach.jpg --preset bright-sun -o beach_portra160.jpg
+
+# Custom matrix or highlight roll-off override
+python stock/portra_160.py sunset.jpg --preset golden-hour --rolloff 1.2 --matrix "1.05, 0.03, -0.04; 0.01, 0.99, -0.01; -0.02, 0.02, 0.95"
+```
+
+#### Lighting Presets
+
+| Preset Name           | Scene / Look Emulated                                                                        | Color Matrix (R, G, B rows)                              | Tone & Grain Tuning                                                                                                    |
+|-----------------------|----------------------------------------------------------------------------------------------|----------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------|
+| `portra160` (default) | Standard Daylight Portrait (Noritsu) — Natural neutral-warm skin, soft contrast, clean tones | 1.01, 0.02, -0.02 / 0.00, 0.99, 0.01 / -0.01, 0.02, 0.98 | Soft contrast (1.02), creamy highlight shoulder (0.95), restrained saturation (0.98), ultra-fine T-Grain (0.012).      |
+| `studio`              | Studio Strobe / Fashion — Color-accurate neutral whites and faithful skin under controlled light | 1.01, 0.01, -0.01 / 0.00, 1.00, 0.00 / -0.01, 0.01, 1.00 | Tighter contrast (1.08), clean blacks (0.012), neutral split-tone, silky grain (0.010, blur 0.35).                     |
+| `overexposed`         | Rated at ISO 80 (+1 stop) — Airy, luminous pastel wedding and editorial portrait look        | 1.01, 0.02, -0.02 / 0.01, 0.99, 0.00 / -0.01, 0.02, 0.99 | +0.45 EV lift into generous shoulder (1.25), delicate pastel saturation (0.90), gentle contrast (0.94), fine grain (0.009). |
+| `bright-sun`          | Harsh Midday Sun / Beach — Tames bright sky, sand, and highlights with open cool shadows     | 1.00, 0.02, -0.02 / -0.01, 1.00, 0.01 / -0.01, 0.03, 0.99 | Strong highlight roll-off (1.15), cool-clean shadows, moderate contrast (1.05), ultra-fine T-Grain (0.012).            |
+| `golden-hour`         | Warm Backlit Portrait — Glowing amber highlights with soft, open warm shadows                | 1.05, 0.03, -0.04 / 0.01, 0.99, -0.01 / -0.02, 0.02, 0.95 | Warm highlight and shadow tints, smooth highlight shoulder (1.05), soft contrast (1.04), ultra-fine T-Grain (0.012).   |
 
 
 ### Kodak Ektar 100
