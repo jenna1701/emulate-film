@@ -2,6 +2,30 @@
 
 Go to [https://jenna1701.github.io/emulate-film/](https://jenna1701.github.io/emulate-film/) to access the web app.
 
+On phones and tablets, the web app downscales large photos to about 12 MP (6 MP on low-memory devices) before processing, to fit within mobile canvas and memory limits. Use the Python scripts for full-resolution output.
+
+## Using the Web App
+
+The web app models the choices and characteristics of shooting and processing film, rather than applying a conventional photo filter.
+
+- **Upload Image** — Choose the photo to process. The original is kept available for the comparison view.
+- **Film Stock** — Select an emulation of a particular film or, for `Chromanoise`, an artistic three-dye model. The stock sets the starting color, contrast, grain, and tone behavior associated with that emulsion.
+- **Preset** — Choose a lighting or processing example for the selected stock, such as daylight, tungsten, studio, or pushed. Presets fill the remaining controls with a coherent starting point; you can then change individual values.
+- **RGB Color Cross-Talk Matrix** — A 3 x 3 mixing matrix shown in output-row order. Each row describes how red, green, and blue source information contributes to one output channel, in the same way that overlapping dye sensitivities and spectral responses do not separate perfectly in real color film. Small adjustments can correct or exaggerate a stock's channel response.
+- **Exposure (EV)** — Moves the image into or out of exposure relative to the original. Each +1 EV approximates giving the film one additional stop of light; -1 EV approximates a one-stop underexposure. It can also mimic rating a stock more or less sensitively than its nominal ISO.
+- **Contrast (S-Curve)** — Controls the characteristic curve of the stock. Higher values deepen midtone separation and blacks, similar to punchier film contrast or push processing; lower values produce a softer, flatter look.
+- **Black Lift (Toe)** — Raises or restores shadow values according to the film's toe. Higher values make blacks less dense and more open, roughly like lighter shadow exposure or a gentler print.
+- **Subtractive Density** — Controls how strongly the emulated cyan, magenta, and yellow dye response reduces and separates color. Higher values generally make the image more saturated and pigment-like; lower values are cleaner and more translucent.
+- **Saturation Boost** — Multiplies the resulting color separation. This is the same general tradeoff as chroma: it can mimic a vivid landscape stock or be reduced for natural skin tones and faded-styled color.
+- **Highlight Roll-off** — Softens bright highlights instead of cutting them off abruptly. This resembles the shoulder of film, where density continues to build and highlights retain detail when overexposed.
+- **Grain Amount** — Sets the strength of the emulated silver-halide or dye grain. More grain suggests a faster, higher-ISO stock or push processing; less grain suggests fine-grain, low-ISO film. Grain size and chroma behavior may be preset-specific.
+- **Halation Threshold** — Determines how bright a highlight must be before halation begins. Lower values allow highlights and reflections to bloom at lower brightness, while `1.0` disables halation.
+- **Halation Strength** — Controls the size and intensity of light spread around highlights. It represents light scattering backward from the film base and reflecting in Cinestill-style unmasked emulsion, though other stocks may leave it at zero.
+- **Shadow Split-Tone** — Adds a small red, green, and blue tint specifically to shadow luminance. It can imitate a cool blue night cast or the warm bias of open, unprinted shadows.
+- **Highlight Split-Tone** — Adds a tint specifically to highlight luminance. This is analogous to warm color print filtration or a studio/processing treatment that changes highlights differently from shadows.
+
+Changes stay in the controls until you press **Apply Film Stock**. The preview can be held for an instant before/after comparison. **Download PNG (Lossless)** preserves the processed image without recompression; **Download JPG (98%)** saves a smaller 98%-quality JPEG.
+
 ## Film Stock
 
 ### Cinestill 800T
@@ -140,3 +164,25 @@ python stock/ektar_100.py car.jpg --preset ektar100 --density 0.28 --matrix "1.0
 | `coastal`            | Ocean & Sky (High-Key Daylight) — Deep cyan-blues, clean crisp whites, vibrant hues | 1.04, 0.01, -0.04 / -0.02, 1.01, 0.02 / -0.02, 0.04, 1.03 | Higher highlight roll-off (0.95) to hold cloud and sea-foam detail, clean cool whites.              |
 | `portrait-safe`      | Skin-Tone Tamed — Pulls back red/magenta cross-talk for outdoor portraits           | 1.01, 0.02, -0.02 / 0.00, 1.00, 0.00 / -0.02, 0.02, 1.00  | Gentler contrast (1.12) and lower subtractive density (0.12) so skin stays natural.                 |
 | `overexposed`        | Rated at ISO 50 (+1 stop) — Open shadows and smooth highlights with vibrant color   | 1.05, 0.02, -0.05 / -0.01, 1.00, 0.01 / -0.02, 0.03, 1.01 | +0.35 EV lift into smooth shoulder (1.05), open shadows (0.016), near-zero grain (0.006).           |
+
+### Chromanoise (Fictional)
+
+This is a theoretical film stock that mimics each color layer having its own silver halide crystals, so the grain differs for each color layer. Independent red-, green-, and blue-sensitive noise fields represent cyan, magenta, and yellow dye variation;
+the blue layer is coarsest. Each layer has separate blur, clumping and relative grain strength,
+and a coupling matrix mixes their fluctuations after per-channel midtone weighting.
+
+```bash
+python stock/chromanoise.py photo.jpg -o chromanoise.jpg
+python stock/chromanoise.py sunset.jpg --preset golden-hour
+python stock/chromanoise.py concert.jpg --preset pushed --grain 0.08
+python stock/chromanoise.py photo.jpg --preset tungsten --density 0.1
+```
+
+| Preset | Intended look | Matrix (R, G, B rows) | Tone and grain |
+|---|---|---|---|
+| `chromanoise` (default) | Balanced daylight | 1.02, 0.01, -0.02 / 0, 1, 0 / -0.01, 0.02, 0.98 | Contrast 1.06, grain 0.1 |
+| `overexposed` | Airy, softer exposure | Same as default | +0.4 EV, contrast 0.96, grain 0.03 |
+| `golden-hour` | Warm late sunlight | 1.05, 0.02, -0.02 / 0.01, 1, -0.01 / -0.02, 0.02, 0.96 | Warm highlights, grain 0.045 |
+| `tungsten` | Cool indoor light | 0.96, 0.02, 0.02 / 0, 1, 0 / -0.01, 0.02, 1.04 | Cool shadows, grain 0.05 |
+| `pushed` | Higher contrast, coarser grain | Same as default | Contrast 1.18, grain 0.065 |
+
