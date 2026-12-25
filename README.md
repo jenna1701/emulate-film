@@ -65,20 +65,48 @@ python stock/kodachrome.py canyon.jpg --preset k25 -o canyon_k25.jpg
 # Vintage projected slide look
 python stock/kodachrome.py family.jpg --preset faded-slide -o vintage_slide.jpg
 
-# Override the matrix or subtractive dye density directly from the CLI
-python stock/kodachrome.py car.jpg --preset k64 --density 0.25 --matrix "1.05, 0.02, -0.05; -0.01, 0.97, 0.03; -0.02, 0.04, 0.96"
+# Override the matrix, highlight roll-off, or subtractive dye density from the CLI
+python stock/kodachrome.py car.jpg --preset k64 --density 0.20 --rolloff 0.40 --matrix "1.03, 0.02, -0.04; -0.01, 0.99, 0.02; -0.02, 0.03, 0.99"
 ```
 
 
 #### Lighting Presets
 
-|  Preset Name  |                             Era / Stock Emulated                            |              Color Matrix (R, G, B rows)             |                                    Tone & Grain Tuning                                    |
-|:-------------:|:---------------------------------------------------------------------------:|:----------------------------------------------------:|:-----------------------------------------------------------------------------------------:|
-| `k64` (default) | Kodachrome 64 (1970s–80s) — Rich reds, crisp whites, muted greens          | 1.05, 0.02, -0.05 / -0.01, 0.97, 0.03 / -0.02, 0.04, 0.96 | High slide contrast (1.28), deep blacks (0.004), subtractive density (0.20), fine grain (0.016). |
-| `k25`           | Kodachrome 25 — Ultra-fine grain, neutral whites, punchy travel slide look | 1.05, 0.01, -0.05 / -0.01, 0.99, 0.02 / -0.02, 0.03, 0.99 | Higher contrast (1.34), deep saturation (0.22), razor-fine grain (0.010, blur 0.35).             |
-| `k200`          | Kodachrome 200 — Grittier photojournalism stock with warmer shadow bias    | 1.05, 0.03, -0.04 / 0.01, 0.96, 0.02 / -0.02, 0.04, 0.95  | Slightly lifted blacks (0.010), warm shadows, pronounced clumpy grain (0.034, blur 0.80).        |
-| `golden-hour`   | Warm late-afternoon sunlight with rich amber highlights and deep blue skies| 1.08, 0.03, -0.06 / 0.01, 0.97, 0.01 / -0.03, 0.03, 0.94  | Warm highlight tint, deep cool shadow contrast, fine grain (0.016).                              |
-| `faded-slide`   | Light-projected vintage slide (subtle cyan-dye fade / warm drift)          | 1.04, 0.03, -0.02 / 0.00, 0.97, 0.02 / -0.01, 0.03, 0.92  | Lifted shadows (0.024), gentler contrast (1.12), lower saturation (0.08).                        |
+|  Preset Name  |                             Era / Stock Emulated                            |              Color Matrix (R, G, B rows)             |                                    Tone, HSL & Grain Tuning                                    |
+|:-------------:|:---------------------------------------------------------------------------:|:----------------------------------------------------:|:----------------------------------------------------------------------------------------------:|
+| `k64` (default) | Kodachrome 64 (1970s–80s) — Cyan-leaning skies, dense warm reds, olive greens | 1.03, 0.02, -0.04 / -0.01, 0.99, 0.02 / -0.02, 0.03, 0.99 | +0.10 EV, contrast (1.24), roll-off (0.35), targeted 6-band HSL, cool shadows / warm-gold highlights, ultra-fine grain (0.011). |
+| `k25`           | Kodachrome 25 — Finest-grain slide (RMS 8–9), slightly cooler & sharper look | 1.02, 0.01, -0.03 / -0.01, 1.00, 0.01 / -0.01, 0.03, 1.00 | Higher contrast (1.30), deep blacks (0.002), deeper cyan-blue HSL, razor-fine grain (0.007, blur 0.32).                         |
+| `k200`          | Kodachrome 200 — Warmer high-speed action/photojournalism stock (RMS 16)    | 1.05, 0.02, -0.05 / 0.00, 0.98, 0.02 / -0.02, 0.03, 0.97  | Softer roll-off (0.45), warmer palette with subtle cool shadows, structured grain (0.028, blur 0.65).                           |
+| `golden-hour`   | Warm late-afternoon sunlight with amber highlights and deep cyan-blue skies | 1.06, 0.03, -0.05 / 0.00, 0.98, 0.01 / -0.03, 0.03, 0.95  | +0.05 EV, warm highlight tint, cool shadow contrast, olive-green & deep-blue HSL, fine grain (0.011).                           |
+| `faded-slide`   | Light-projected vintage slide (subtle dye fade and lifted blacks)           | 1.04, 0.03, -0.02 / 0.00, 0.97, 0.02 / -0.01, 0.03, 0.93  | Lifted shadows (0.022), gentler contrast (1.10), muted HSL and lower saturation (0.90), grain (0.016).                          |
+
+
+### Kodak Ektachrome
+
+```bash
+# Default modern Ektachrome E100 look
+python stock/ektachrome.py architecture.jpg -o architecture_e100.jpg
+
+# Punchy Ektachrome 100VS for landscapes and nature
+python stock/ektachrome.py mountains.jpg --preset 100vs -o mountains_100vs.jpg
+
+# Vintage 1970s–80s cool-blue Ektachrome 64 slide look
+python stock/ektachrome.py street.jpg --preset e64 -o street_e64.jpg
+
+# High-speed Ektachrome 400X with overrideable contrast and highlight roll-off
+python stock/ektachrome.py action.jpg --preset 400x --rolloff 0.50 --grain 0.028
+```
+
+
+#### Lighting Presets
+
+|  Preset Name  |                             Era / Stock Emulated                             |              Color Matrix (R, G, B rows)              |                                    Tone, HSL & Grain Tuning                                    |
+|:-------------:|:----------------------------------------------------------------------------:|:-----------------------------------------------------:|:----------------------------------------------------------------------------------------------:|
+| `e100` (default) | Ektachrome E100 (2018+) — Clean, crisp modern E-6 slide with cool-cyan skies | 1.00, 0.01, -0.01 / -0.01, 1.00, 0.01 / -0.01, 0.02, 1.01 | High slide contrast (1.34), deep blacks (0.002), roll-off (0.55), cool-neutral HSL & shadows, fine grain (0.012). |
+| `100vs`          | Ektachrome 100VS — Vivid Saturation landscape slide (Kodak's Velvia rival)   | 1.04, 0.02, -0.04 / -0.01, 1.00, 0.01 / -0.02, 0.02, 1.01 | Steep contrast (1.38), boosted primary HSL saturation & density (0.22), warm highlights, fine grain (0.012).      |
+| `100g`           | Ektachrome 100G — Classic neutral-warm predecessor with ultra-fine grain     | 1.02, 0.01, -0.02 / 0.00, 0.99, 0.01 / -0.01, 0.02, 0.99  | Moderate slide contrast (1.22), balanced neutral HSL, ultra-fine grain (0.008, blur 0.34).                        |
+| `e64`            | Ektachrome 64 (1970s–80s) — Vintage cool-blue slide with cyan-tinted shadows | 0.98, 0.01, 0.00 / -0.01, 1.00, 0.02 / -0.01, 0.03, 1.02  | Cool cyan-blue skies (Blue hue -20), cooler greens (+10), restrained reds (-10 sat), grain (0.016, blur 0.48).    |
+| `400x`           | Ektachrome 400X — High-speed action/sports slide with punchy warmth & grain  | 1.04, 0.02, -0.04 / 0.00, 0.99, 0.01 / -0.02, 0.02, 0.99  | Aggressive contrast (1.38), warmer golden highlights, higher saturation (1.08), coarse grain (0.030, blur 0.72).  |
 
 
 ### Kodak Portra 400
@@ -185,4 +213,5 @@ python stock/chromanoise.py photo.jpg --preset tungsten --density 0.1
 | `golden-hour` | Warm late sunlight | 1.05, 0.02, -0.02 / 0.01, 1, -0.01 / -0.02, 0.02, 0.96 | Warm highlights, grain 0.045 |
 | `tungsten` | Cool indoor light | 0.96, 0.02, 0.02 / 0, 1, 0 / -0.01, 0.02, 1.04 | Cool shadows, grain 0.05 |
 | `pushed` | Higher contrast, coarser grain | Same as default | Contrast 1.18, grain 0.065 |
+| `desaturated` | Nearly monochrome image with visible color grain | Same as default | Saturation boost 0.01, grain 0.3 |
 

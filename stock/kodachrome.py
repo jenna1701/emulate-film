@@ -7,78 +7,113 @@ from scipy.ndimage import gaussian_filter
 PRESETS = {
     "k64": {
         "matrix": [
-            [1.05,  0.02, -0.05],
-            [-0.01, 0.97,  0.03],
-            [-0.02, 0.04,  0.96],
-        ],
-        "contrast": 1.28,
-        "black_lift": 0.004,
-        "subtractive_sat": 0.20,
-        "sat_boost": 1.12,
-        "shadow_tint": [-0.004, 0.002, 0.008],
-        "highlight_tint": [0.008, 0.004, -0.005],
-        "grain": 0.016,
-        "grain_blur": 0.45,
-    },
-    "k25": {
-        "matrix": [
-            [1.05,  0.01, -0.05],
+            [1.03,  0.02, -0.04],
             [-0.01, 0.99,  0.02],
             [-0.02, 0.03,  0.99],
         ],
-        "contrast": 1.34,
-        "black_lift": 0.003,
-        "subtractive_sat": 0.22,
-        "sat_boost": 1.15,
-        "shadow_tint": [-0.004, 0.001, 0.007],
-        "highlight_tint": [0.005, 0.003, -0.003],
-        "grain": 0.010,
-        "grain_blur": 0.35,
+        "exposure_ev": 0.10,
+        "contrast": 1.24,
+        "black_lift": 0.004,
+        "highlight_rolloff": 0.35,
+        "subtractive_sat": 0.16,
+        "sat_boost": 0.96,
+        "hsl": {
+            "hue": [10.0, -5.0, -15.0, 0.0, -10.0, 0.0],
+            "sat": [20.0, 0.0, 0.0, 15.0, 17.5, 0.0],
+            "lum": [-10.0, 0.0, 0.0, 0.0, -15.0, 0.0],
+        },
+        "shadow_tint": [-0.010, -0.002, 0.014],
+        "highlight_tint": [0.010, 0.006, -0.010],
+        "grain": 0.011,
+        "grain_blur": 0.38,
+    },
+    "k25": {
+        "matrix": [
+            [1.02,  0.01, -0.03],
+            [-0.01, 1.00,  0.01],
+            [-0.01, 0.03,  1.00],
+        ],
+        "exposure_ev": 0.0,
+        "contrast": 1.30,
+        "black_lift": 0.002,
+        "highlight_rolloff": 0.25,
+        "subtractive_sat": 0.18,
+        "sat_boost": 1.00,
+        "hsl": {
+            "hue": [5.0, -5.0, -15.0, 0.0, -15.0, 0.0],
+            "sat": [10.0, 0.0, 0.0, 15.0, 20.0, 0.0],
+            "lum": [-5.0, 0.0, 0.0, 0.0, -15.0, 0.0],
+        },
+        "shadow_tint": [-0.008, -0.003, 0.011],
+        "highlight_tint": [0.006, 0.003, -0.006],
+        "grain": 0.007,
+        "grain_blur": 0.32,
     },
     "k200": {
         "matrix": [
-            [1.05,  0.03, -0.04],
-            [0.01,  0.96,  0.02],
-            [-0.02, 0.04,  0.95],
+            [1.05,  0.02, -0.05],
+            [0.00,  0.98,  0.02],
+            [-0.02, 0.03,  0.97],
         ],
-        "contrast": 1.24,
-        "black_lift": 0.010,
-        "subtractive_sat": 0.18,
-        "sat_boost": 1.10,
-        "shadow_tint": [0.010, 0.004, -0.004],
-        "highlight_tint": [0.014, 0.007, -0.008],
-        "grain": 0.034,
-        "grain_blur": 0.80,
+        "exposure_ev": 0.0,
+        "contrast": 1.22,
+        "black_lift": 0.006,
+        "highlight_rolloff": 0.45,
+        "subtractive_sat": 0.15,
+        "sat_boost": 1.05,
+        "hsl": {
+            "hue": [10.0, -5.0, -10.0, 0.0, -5.0, 0.0],
+            "sat": [15.0, 0.0, 0.0, 10.0, 12.5, 0.0],
+            "lum": [-5.0, 0.0, 0.0, 0.0, -10.0, 0.0],
+        },
+        "shadow_tint": [-0.007, -0.002, 0.010],
+        "highlight_tint": [0.011, 0.006, -0.010],
+        "grain": 0.028,
+        "grain_blur": 0.65,
     },
     "golden-hour": {
         "matrix": [
-            [1.08,  0.03, -0.06],
-            [0.01,  0.97,  0.01],
-            [-0.03, 0.03,  0.94],
+            [1.06,  0.03, -0.05],
+            [0.00,  0.98,  0.01],
+            [-0.03, 0.03,  0.95],
         ],
-        "contrast": 1.26,
-        "black_lift": 0.005,
-        "subtractive_sat": 0.20,
-        "sat_boost": 1.14,
-        "shadow_tint": [-0.010, 0.004, 0.015],
-        "highlight_tint": [0.024, 0.012, -0.014],
-        "grain": 0.016,
-        "grain_blur": 0.45,
+        "exposure_ev": 0.05,
+        "contrast": 1.24,
+        "black_lift": 0.004,
+        "highlight_rolloff": 0.40,
+        "subtractive_sat": 0.16,
+        "sat_boost": 1.02,
+        "hsl": {
+            "hue": [12.0, -8.0, -15.0, 0.0, -10.0, 0.0],
+            "sat": [22.0, 6.0, -4.0, 12.0, 17.5, 0.0],
+            "lum": [-10.0, 0.0, 0.0, 0.0, -16.0, 0.0],
+        },
+        "shadow_tint": [-0.011, -0.002, 0.016],
+        "highlight_tint": [0.022, 0.012, -0.016],
+        "grain": 0.011,
+        "grain_blur": 0.38,
     },
     "faded-slide": {
         "matrix": [
             [1.04,  0.03, -0.02],
             [0.00,  0.97,  0.02],
-            [-0.01, 0.03,  0.92],
+            [-0.01, 0.03,  0.93],
         ],
-        "contrast": 1.12,
-        "black_lift": 0.024,
-        "subtractive_sat": 0.08,
-        "sat_boost": 0.94,
-        "shadow_tint": [0.014, 0.006, -0.004],
-        "highlight_tint": [0.020, 0.012, -0.010],
-        "grain": 0.020,
-        "grain_blur": 0.50,
+        "exposure_ev": 0.0,
+        "contrast": 1.10,
+        "black_lift": 0.022,
+        "highlight_rolloff": 0.30,
+        "subtractive_sat": 0.07,
+        "sat_boost": 0.90,
+        "hsl": {
+            "hue": [8.0, -6.0, -12.0, 0.0, -6.0, 0.0],
+            "sat": [8.0, -4.0, -8.0, 6.0, 6.0, 0.0],
+            "lum": [-4.0, 0.0, 0.0, 0.0, -6.0, 0.0],
+        },
+        "shadow_tint": [0.012, 0.006, -0.004],
+        "highlight_tint": [0.018, 0.012, -0.010],
+        "grain": 0.016,
+        "grain_blur": 0.45,
     },
 }
 
@@ -104,6 +139,20 @@ def linear_to_srgb(img: np.ndarray) -> np.ndarray:
     return np.where(img <= 0.0031308, img * 12.92, 1.055 * (img ** (1.0 / 2.4)) - 0.055).astype(np.float32)
 
 
+def soft_highlight_shoulder(linear_img: np.ndarray, rolloff: float) -> np.ndarray:
+    """C2-continuous tanh highlight shoulder in linear light."""
+    if rolloff <= 0.0:
+        return linear_img
+    knee = 1.0 / (1.0 + rolloff)
+    headroom = 1.0 - knee
+    x = np.maximum(linear_img, 0.0)
+    return np.where(
+        x <= knee,
+        x,
+        knee + headroom * np.tanh((x - knee) / headroom),
+    ).astype(np.float32)
+
+
 def apply_subtractive_saturation(
     srgb_img: np.ndarray, sat_boost: float, density: float
 ) -> np.ndarray:
@@ -126,6 +175,72 @@ def apply_subtractive_saturation(
     return np.clip(img * darken_factor, 0.0, 1.0).astype(np.float32)
 
 
+def apply_hsl_adjustments(srgb_img: np.ndarray, hsl: dict | None) -> np.ndarray:
+    """
+    Apply smooth 6-band HSL targeting [Red, Yellow, Green, Aqua, Blue, Magenta]
+    using Lightroom-style slider units (-100..+100).
+    """
+    if not hsl:
+        return srgb_img
+
+    hue_adj = np.asarray(hsl["hue"], dtype=np.float32)
+    sat_adj = np.asarray(hsl["sat"], dtype=np.float32)
+    lum_adj = np.asarray(hsl["lum"], dtype=np.float32)
+    if not (np.any(hue_adj) or np.any(sat_adj) or np.any(lum_adj)):
+        return srgb_img
+
+    r = srgb_img[..., 0]
+    g = srgb_img[..., 1]
+    b = srgb_img[..., 2]
+
+    cmax = np.maximum(np.maximum(r, g), b)
+    cmin = np.minimum(np.minimum(r, g), b)
+    delta = cmax - cmin
+    active = delta > 1e-6
+
+    l = 0.5 * (cmax + cmin)
+    denom = np.maximum(1.0 - np.abs(2.0 * l - 1.0), 1e-6)
+    s = np.where(active, np.clip(delta / denom, 0.0, 1.0), 0.0)
+
+    safe_delta = np.where(active, delta, 1.0)
+    h = np.zeros_like(cmax)
+    is_r = active & (cmax == r)
+    is_g = active & (~is_r) & (cmax == g)
+    is_b = active & (~is_r) & (~is_g)
+    h = np.where(is_r, ((g - b) / safe_delta) % 6.0, h)
+    h = np.where(is_g, (b - r) / safe_delta + 2.0, h)
+    h = np.where(is_b, (r - g) / safe_delta + 4.0, h)
+
+    idx0 = np.floor(h).astype(np.int32) % 6
+    idx1 = (idx0 + 1) % 6
+    frac = h - np.floor(h)
+    w1 = 0.5 * (1.0 - np.cos(np.pi * frac))
+    w0 = 1.0 - w1
+
+    d_hue = w0 * hue_adj[idx0] + w1 * hue_adj[idx1]
+    d_sat = w0 * sat_adj[idx0] + w1 * sat_adj[idx1]
+    d_lum = w0 * lum_adj[idx0] + w1 * lum_adj[idx1]
+
+    h_new = (h + (d_hue / 100.0) * 0.5) % 6.0
+    s_new = np.clip(s * (1.0 + d_sat / 100.0), 0.0, 1.0)
+    chroma_weight = s * (1.0 - np.abs(2.0 * l - 1.0))
+    l_new = np.clip(l + (d_lum / 100.0) * 0.25 * chroma_weight, 0.0, 1.0)
+
+    c = (1.0 - np.abs(2.0 * l_new - 1.0)) * s_new
+    x = c * (1.0 - np.abs((h_new % 2.0) - 1.0))
+    m = l_new - 0.5 * c
+
+    sec = np.floor(h_new).astype(np.int32) % 6
+    r1 = np.select([sec == 0, sec == 1, sec == 2, sec == 3, sec == 4, sec == 5], [c, x, 0.0, 0.0, x, c])
+    g1 = np.select([sec == 0, sec == 1, sec == 2, sec == 3, sec == 4, sec == 5], [x, c, c, x, 0.0, 0.0])
+    b1 = np.select([sec == 0, sec == 1, sec == 2, sec == 3, sec == 4, sec == 5], [0.0, 0.0, x, c, c, x])
+
+    out_r = np.where(active, np.clip(r1 + m, 0.0, 1.0), r)
+    out_g = np.where(active, np.clip(g1 + m, 0.0, 1.0), g)
+    out_b = np.where(active, np.clip(b1 + m, 0.0, 1.0), b)
+    return np.stack([out_r, out_g, out_b], axis=-1).astype(np.float32)
+
+
 def apply_kodachrome_tone_and_color(
     srgb_img: np.ndarray,
     matrix: np.ndarray,
@@ -135,17 +250,26 @@ def apply_kodachrome_tone_and_color(
     sat_boost: float,
     shadow_tint: np.ndarray,
     highlight_tint: np.ndarray,
+    exposure_ev: float = 0.0,
+    highlight_rolloff: float = 0.0,
+    hsl: dict | None = None,
 ) -> np.ndarray:
-    """Apply K-14 color matrix in linear light, subtractive dye density, slide S-curve, and split-toning."""
-    # 1. 3x3 spectral cross-talk matrix in linear light
+    """Apply K-14 color matrix in linear light, highlight shoulder, subtractive dye density, HSL targeting, slide S-curve, and split-toning."""
+    # 1. Linear light + optional exposure lift
     linear = srgb_to_linear(srgb_img)
-    linear = np.einsum("ij,hwj->hwi", matrix, linear)
+    if exposure_ev != 0.0:
+        linear = linear * np.float32(2.0 ** exposure_ev)
+
+    # 2. 3x3 spectral cross-talk matrix in linear light + gentle highlight shoulder
+    linear = np.maximum(np.einsum("ij,hwj->hwi", matrix, linear), 0.0)
+    linear = soft_highlight_shoulder(linear, rolloff=highlight_rolloff)
     img = linear_to_srgb(linear)
 
-    # 2. Subtractive saturation (deepens saturated reds, blues, and yellows)
+    # 3. Subtractive saturation + 6-band Kodachrome HSL targeting
     img = apply_subtractive_saturation(img, sat_boost=sat_boost, density=subtractive_sat)
+    img = apply_hsl_adjustments(img, hsl=hsl)
 
-    # 3. Slide-film S-curve (deep blacks, crisp midtone separation, authentic reversal clipping)
+    # 4. Slide-film S-curve (deep blacks, crisp midtone separation)
     if contrast > 1e-4:
         img = 1.0 / (1.0 + np.exp(-contrast * 6.0 * (img - 0.5)))
         low = 1.0 / (1.0 + np.exp(contrast * 3.0))
@@ -155,7 +279,7 @@ def apply_kodachrome_tone_and_color(
     black_lift = float(np.clip(black_lift, 0.0, 0.5))
     img = black_lift + img * (1.0 - black_lift)
 
-    # 4. Subtle split-toning
+    # 5. Cool-shadow / warm-highlight split-toning
     lum = 0.2126 * img[..., 0] + 0.7152 * img[..., 1] + 0.0722 * img[..., 2]
     shadow_mask = ((1.0 - lum) ** 2.2)[..., None]
     highlight_mask = (lum ** 2.2)[..., None]
@@ -211,7 +335,10 @@ def emulate_kodachrome(
     shadow_tint: np.ndarray,
     highlight_tint: np.ndarray,
     grain_amount: float,
-    grain_blur: float = 0.45,
+    grain_blur: float = 0.38,
+    exposure_ev: float = 0.0,
+    highlight_rolloff: float = 0.0,
+    hsl: dict | None = None,
 ) -> None:
     with Image.open(input_path) as raw_img:
         pil_img = ImageOps.exif_transpose(raw_img).convert("RGB")
@@ -226,6 +353,9 @@ def emulate_kodachrome(
         sat_boost=sat_boost,
         shadow_tint=shadow_tint,
         highlight_tint=highlight_tint,
+        exposure_ev=exposure_ev,
+        highlight_rolloff=highlight_rolloff,
+        hsl=hsl,
     )
     srgb = apply_film_grain(srgb, amount=grain_amount, grain_blur=grain_blur)
 
@@ -252,6 +382,7 @@ def main() -> None:
         help="Custom 3x3 matrix (overrides preset matrix)",
     )
     parser.add_argument("--contrast", type=float, default=None, help="Override S-curve contrast")
+    parser.add_argument("--rolloff", type=float, default=None, help="Override highlight shoulder roll-off")
     parser.add_argument("--density", type=float, default=None, help="Override subtractive dye darkening [0-0.5]")
     parser.add_argument("--grain", type=float, default=None, help="Override film grain intensity")
 
@@ -260,6 +391,7 @@ def main() -> None:
 
     matrix = args.matrix if args.matrix is not None else np.array(cfg["matrix"], dtype=np.float32)
     contrast = args.contrast if args.contrast is not None else cfg["contrast"]
+    rolloff = args.rolloff if args.rolloff is not None else cfg["highlight_rolloff"]
     density = args.density if args.density is not None else cfg["subtractive_sat"]
     grain = args.grain if args.grain is not None else cfg["grain"]
 
@@ -275,6 +407,9 @@ def main() -> None:
         highlight_tint=np.array(cfg["highlight_tint"], dtype=np.float32),
         grain_amount=grain,
         grain_blur=cfg["grain_blur"],
+        exposure_ev=cfg["exposure_ev"],
+        highlight_rolloff=rolloff,
+        hsl=cfg.get("hsl"),
     )
 
 

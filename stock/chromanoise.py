@@ -51,6 +51,9 @@ PRESETS = {
         BASE, label="Pushed", contrast=1.18, black_lift=0.01,
         highlight_rolloff=0.75, grain=0.065, grain_blur=0.75,
     ),
+    "desaturated": dict(
+        BASE, label="Desaturated", sat_boost=0.01, grain=0.3,
+    ),
 }
 
 

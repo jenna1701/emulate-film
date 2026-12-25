@@ -3,3 +3,5 @@ build_site.py
 *.jpg
 *.png
 *.jpeg
+**/_pycache_/
+**/*.pyc
