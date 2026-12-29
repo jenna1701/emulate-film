@@ -83,15 +83,6 @@
       outline: none;
       border-color: var(--accent);
     }
-    .stock-desc {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin: 0;
-      background: rgba(255,255,255,0.03);
-      padding: 0.6rem 0.75rem;
-      border-radius: 6px;
-      border-left: 3px solid var(--accent);
-    }
     .matrix-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -107,6 +98,118 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 0.75rem;
+    }
+    .param-section {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.015);
+    }
+    .param-section > summary,
+    .param-subsection > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      user-select: none;
+    }
+    .param-section > summary::-webkit-details-marker,
+    .param-subsection > summary::-webkit-details-marker {
+      display: none;
+    }
+    .param-section > summary {
+      padding: 0.65rem 0.75rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text);
+    }
+    .section-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .section-title::before {
+      content: "B8";
+      color: var(--accent);
+      font-size: 0.75rem;
+      transition: transform 0.15s ease;
+    }
+    details[open] > summary .section-title::before {
+      transform: rotate(90deg);
+    }
+    .param-section-body {
+      padding: 0 0.75rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .param-subsection {
+      border-top: 1px solid var(--border);
+      padding-top: 0.6rem;
+    }
+    .param-subsection > summary {
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      padding: 0.15rem 0;
+    }
+    .param-subsection .matrix-grid {
+      margin-top: 0.55rem;
+    }
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+    }
+    .info-tip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-size: 0.66rem;
+      font-weight: 700;
+      line-height: 1;
+      cursor: help;
+      text-transform: none;
+      letter-spacing: 0;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .info-tip:hover,
+    .info-tip:focus {
+      outline: none;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .tooltip {
+      position: fixed;
+      z-index: 1000;
+      max-width: 280px;
+      padding: 0.55rem 0.7rem;
+      background: #1e2330;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      font-size: 0.78rem;
+      line-height: 1.45;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+    .tooltip.visible {
+      opacity: 1;
     }
     .tint-row {
       display: grid;
@@ -224,9 +327,11 @@
       </div>
 
       <div class="control-group">
-        <label for="stockSelect">2. Film Stock</label>
+        <div class="label-row">
+          <label for="stockSelect">2. Film Stock</label>
+          <span id="stockDesc" class="info-tip" tabindex="0" role="button" aria-label="About selected film stock" data-tooltip="">?</span>
+        </div>
         <select id="stockSelect"></select>
-        <p id="stockDesc" class="stock-desc"></p>
       </div>
 
       <div class="control-group">
@@ -234,67 +339,157 @@
         <select id="presetSelect"></select>
       </div>
 
-      <div class="control-group">
-        <label>3&times;3 RGB Color Cross-Talk Matrix</label>
-        <div class="matrix-grid" id="matrixGrid"></div>
-      </div>
+      <details class="param-section">
+        <summary>
+          <span class="section-title">Exposure &amp; Emulsion Optics</span>
+          <span class="info-tip" tabindex="0" role="button" aria-label="About Exposure and Emulsion Optics" data-tooltip="Light entering the emulsion, scattering laterally off silver halide crystals (irradiation), and reflecting off the film base (halation).">?</span>
+        </summary>
+        <div class="param-section-body">
+          <div class="params-grid">
+            <div class="control-group">
+              <div class="label-row">
+                <label for="paramExposureEv">Exposure (EV)</label>
+                <span class="info-tip" tabindex="0" role="button" aria-label="About Exposure (EV)" data-tooltip="Incident exposure or push/pull compensation in stops (applied in linear light before the tone curve).">?</span>
+              </div>
+              <input type="number" id="paramExposureEv" step="0.05" />
+            </div>
+            <div class="control-group">
+              <div class="label-row">
+                <label for="paramIrradiation">Irradiation</label>
+                <span class="info-tip" tabindex="0" role="button" aria-label="About Irradiation" data-tooltip="Lateral photon scattering off suspended silver halide crystals within the emulsion, creating a tight broadband glow around bright highlights (0 = off, max 1).">?</span>
+              </div>
+              <input type="number" id="paramIrradiation" step="0.02" min="0" max="1" />
+            </div>
+          </div>
+          <div class="params-grid">
+            <div class="control-group">
+              <div class="label-row">
+                <label for="paramHalationThresh">Halation Thresh</label>
+                <span class="info-tip" tabindex="0" role="button" aria-label="About Halation Threshold" data-tooltip="Linear-light brightness floor where intense highlights punch through the emulsion and reflect off the backing (1.0 = off).">?</span>
+              </div>
+              <input type="number" id="paramHalationThresh" step="0.01" min="0" max="1" />
+            </div>
+            <div class="control-group">
+              <div class="label-row">
+                <label for="paramHalationStrength">Halation Strength</label>
+                <span class="info-tip" tabindex="0" role="button" aria-label="About Halation Strength" data-tooltip="Intensity of the red-orange scatter halo reflected back into the red-sensitive emulsion layer (e.g. removed remjet).">?</span>
+              </div>
+              <input type="number" id="paramHalationStrength" step="0.05" min="0" />
+            </div>
+          </div>
+        </div>
+      </details>
 
-      <div class="params-grid">
-        <div class="control-group">
-          <label for="paramExposureEv">Exposure (EV)</label>
-          <input type="number" id="paramExposureEv" step="0.05" />
+      <details class="param-section">
+        <summary>
+          <span class="section-title">Sensitometry (Tone Curve)</span>
+          <span class="info-tip" tabindex="0" role="button" aria-label="About Sensitometry" data-tooltip="Hurter-Driffield (H&amp;D) characteristic curve governing how silver halide density responds from shadow toe to highlight shoulder.">?</span>
+        </summary>
+        <div class="param-section-body">
+          <div class="params-grid">
+            <div class="control-group">
+              <div class="label-row">
+                <label for="paramBlackLift">Black Lift (Toe)</label>
+                <span class="info-tip" tabindex="0" role="button" aria-label="About Black Lift" data-tooltip="Minimum base+fog density (Dmin) and shadow toe lift, preventing harsh digital black clipping.">?</span>
+              </div>
+              <input type="number" id="paramBlackLift" step="0.002" />
+            </div>
+            <div class="control-group">
+              <div class="label-row">
+                <label for="paramContrast">Contrast (&gamma;)</label>
+                <span class="info-tip" tabindex="0" role="button" aria-label="About Contrast" data-tooltip="Straight-line slope (gamma) of the film S-curve controlling midtone micro-contrast and punch.">?</span>
+              </div>
+              <input type="number" id="paramContrast" step="0.01" />
+            </div>
+          </div>
+          <div class="control-group">
+            <div class="label-row">
+              <label for="paramRolloff">Highlight Roll-off</label>
+              <span class="info-tip" tabindex="0" role="button" aria-label="About Highlight Roll-off" data-tooltip="Highlight shoulder compression (Dmax saturation) that smoothly rolls off bright values instead of clipping.">?</span>
+            </div>
+            <input type="number" id="paramRolloff" step="0.05" />
+          </div>
         </div>
-        <div class="control-group">
-          <label for="paramContrast">Contrast (S-Curve)</label>
-          <input type="number" id="paramContrast" step="0.01" />
-        </div>
-        <div class="control-group">
-          <label for="paramBlackLift">Black Lift (Toe)</label>
-          <input type="number" id="paramBlackLift" step="0.002" />
-        </div>
-        <div class="control-group">
-          <label for="paramDensity">Subtractive Density</label>
-          <input type="number" id="paramDensity" step="0.01" />
-        </div>
-        <div class="control-group">
-          <label for="paramSatBoost">Saturation Boost</label>
-          <input type="number" id="paramSatBoost" step="0.01" />
-        </div>
-        <div class="control-group">
-          <label for="paramRolloff">Highlight Roll-off</label>
-          <input type="number" id="paramRolloff" step="0.05" />
-        </div>
-        <div class="control-group">
-          <label for="paramGrain">Grain Amount</label>
-          <input type="number" id="paramGrain" step="0.002" />
-        </div>
-        <div class="control-group">
-          <label for="paramHalationThresh">Halation Threshold</label>
-          <input type="number" id="paramHalationThresh" step="0.01" min="0" max="1" />
-        </div>
-        <div class="control-group">
-          <label for="paramHalationStrength">Halation Strength</label>
-          <input type="number" id="paramHalationStrength" step="0.05" min="0" />
-        </div>
-      </div>
+      </details>
 
-      <div class="control-group">
-        <label>Shadow Split-Tone (R, G, B)</label>
-        <div class="tint-row">
-          <input type="number" id="shadowR" step="0.002" />
-          <input type="number" id="shadowG" step="0.002" />
-          <input type="number" id="shadowB" step="0.002" />
+      <details class="param-section">
+        <summary>
+          <span class="section-title">Spectral &amp; Dye Chemistry</span>
+          <span class="info-tip" tabindex="0" role="button" aria-label="About Spectral and Dye Chemistry" data-tooltip="How the R/G/B emulsion layers sense wavelengths and form subtractive cyan, magenta, and yellow dye clouds.">?</span>
+        </summary>
+        <div class="param-section-body">
+          <div class="params-grid">
+            <div class="control-group">
+              <div class="label-row">
+                <label for="paramDensity">Subtractive Density</label>
+                <span class="info-tip" tabindex="0" role="button" aria-label="About Subtractive Density" data-tooltip="CMY dye-cloud absorption darkening: richer colors absorb more light and become deeper, unlike additive digital saturation.">?</span>
+              </div>
+              <input type="number" id="paramDensity" step="0.01" />
+            </div>
+            <div class="control-group">
+              <div class="label-row">
+                <label for="paramSatBoost">Saturation Boost</label>
+                <span class="info-tip" tabindex="0" role="button" aria-label="About Saturation Boost" data-tooltip="Overall dye-coupler chroma intensity across the emulsion.">?</span>
+              </div>
+              <input type="number" id="paramSatBoost" step="0.01" />
+            </div>
+          </div>
+          <details class="param-subsection">
+            <summary>
+              <span class="section-title">3&times;3 Spectral Matrix</span>
+              <span class="info-tip" tabindex="0" role="button" aria-label="About 3x3 Spectral Matrix" data-tooltip="Linear-light 3x3 RGB cross-talk matrix emulating spectral sensitivity overlap between layers and DIR chemical interlayer effects.">?</span>
+            </summary>
+            <div class="matrix-grid" id="matrixGrid"></div>
+          </details>
         </div>
-      </div>
+      </details>
 
-      <div class="control-group">
-        <label>Highlight Split-Tone (R, G, B)</label>
-        <div class="tint-row">
-          <input type="number" id="highR" step="0.002" />
-          <input type="number" id="highG" step="0.002" />
-          <input type="number" id="highB" step="0.002" />
+      <details class="param-section">
+        <summary>
+          <span class="section-title">Dye Crossover &amp; Split-Tone</span>
+          <span class="info-tip" tabindex="0" role="button" aria-label="About Dye Crossover and Split-Tone" data-tooltip="Asymmetric color casts between shadow toe and highlight shoulder caused by dye crossover, aging, or optical print paper tint.">?</span>
+        </summary>
+        <div class="param-section-body">
+          <div class="control-group">
+            <div class="label-row">
+              <label>Shadow Split-Tone (R, G, B)</label>
+              <span class="info-tip" tabindex="0" role="button" aria-label="About Shadow Split-Tone" data-tooltip="RGB color cast applied to deep shadows (toe dye crossover, such as cool cyan/green shadows).">?</span>
+            </div>
+            <div class="tint-row">
+              <input type="number" id="shadowR" step="0.002" />
+              <input type="number" id="shadowG" step="0.002" />
+              <input type="number" id="shadowB" step="0.002" />
+            </div>
+          </div>
+          <div class="control-group">
+            <div class="label-row">
+              <label>Highlight Split-Tone (R, G, B)</label>
+              <span class="info-tip" tabindex="0" role="button" aria-label="About Highlight Split-Tone" data-tooltip="RGB color cast applied to bright highlights (shoulder dye bias or warm paper-base tint).">?</span>
+            </div>
+            <div class="tint-row">
+              <input type="number" id="highR" step="0.002" />
+              <input type="number" id="highG" step="0.002" />
+              <input type="number" id="highB" step="0.002" />
+            </div>
+          </div>
         </div>
-      </div>
+      </details>
+
+      <details class="param-section">
+        <summary>
+          <span class="section-title">Emulsion Grain Structure</span>
+          <span class="info-tip" tabindex="0" role="button" aria-label="About Emulsion Grain Structure" data-tooltip="Physical silver-halide crystal and dye-cloud texture, weighted toward midtones and scaled to image resolution.">?</span>
+        </summary>
+        <div class="param-section-body">
+          <div class="control-group">
+            <div class="label-row">
+              <label for="paramGrain">Grain Amount</label>
+              <span class="info-tip" tabindex="0" role="button" aria-label="About Grain Amount" data-tooltip="Amplitude of midtone-weighted film grain (0 = grainless).">?</span>
+            </div>
+            <input type="number" id="paramGrain" step="0.002" />
+          </div>
+        </div>
+      </details>
 
       <div class="actions">
         <button id="applyBtn" class="btn-primary" disabled>Apply Film Stock</button>
@@ -320,6 +515,7 @@
       </div>
     </main>
   </div>
+  <div id="tooltip" class="tooltip" role="tooltip" aria-hidden="true"></div>
 
   <script>
     const FILM_STOCKS = {
@@ -2086,6 +2282,56 @@
   }
 };
 
+    const tooltipEl = document.getElementById("tooltip");
+    let activeTipTarget = null;
+
+    function showTooltip(target) {
+      const text = target.getAttribute("data-tooltip");
+      if (!text) return;
+      activeTipTarget = target;
+      tooltipEl.textContent = text;
+      tooltipEl.setAttribute("aria-hidden", "false");
+      tooltipEl.classList.add("visible");
+
+      const rect = target.getBoundingClientRect();
+      const tipRect = tooltipEl.getBoundingClientRect();
+      const pad = 10;
+      let left = rect.left + rect.width / 2 - tipRect.width / 2;
+      left = Math.max(pad, Math.min(left, window.innerWidth - tipRect.width - pad));
+      let top = rect.top - tipRect.height - 8;
+      if (top < pad) {
+        top = rect.bottom + 8;
+      }
+      tooltipEl.style.left = `${left}px`;
+      tooltipEl.style.top = `${top}px`;
+    }
+
+    function hideTooltip() {
+      activeTipTarget = null;
+      tooltipEl.classList.remove("visible");
+      tooltipEl.setAttribute("aria-hidden", "true");
+    }
+
+    document.querySelectorAll(".info-tip[data-tooltip]").forEach((tip) => {
+      tip.addEventListener("mouseenter", () => showTooltip(tip));
+      tip.addEventListener("mouseleave", hideTooltip);
+      tip.addEventListener("focus", () => showTooltip(tip));
+      tip.addEventListener("blur", hideTooltip);
+      tip.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (activeTipTarget === tip) {
+          hideTooltip();
+        } else {
+          showTooltip(tip);
+        }
+      });
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") hideTooltip();
+    });
+    document.querySelector(".sidebar").addEventListener("scroll", hideTooltip, { passive: true });
+
     const stockSelect = document.getElementById("stockSelect");
     const presetSelect = document.getElementById("presetSelect");
     const stockDesc = document.getElementById("stockDesc");
@@ -2135,7 +2381,11 @@
 
     function populatePresets(stockKey) {
       const stock = FILM_STOCKS[stockKey];
-      stockDesc.textContent = stock.description;
+      stockDesc.setAttribute("data-tooltip", stock.description);
+      stockDesc.setAttribute("aria-label", `About ${stock.label}`);
+      if (activeTipTarget === stockDesc) {
+        showTooltip(stockDesc);
+      }
       presetSelect.innerHTML = "";
       Object.entries(stock.presets).forEach(([pKey, preset]) => {
         const opt = document.createElement("option");
@@ -2153,6 +2403,7 @@
         matrixInputs[idx].value = val;
       });
       document.getElementById("paramExposureEv").value = p.exposure_ev ?? 0.0;
+      document.getElementById("paramIrradiation").value = p.irradiation ?? 0.0;
       document.getElementById("paramContrast").value = p.contrast;
       document.getElementById("paramBlackLift").value = p.black_lift;
       document.getElementById("paramDensity").value = p.subtractive_sat;
@@ -2431,6 +2682,7 @@
             return Number.isFinite(v) ? v : 0;
           });
           const exposureEv = readNum("paramExposureEv", 0.0);
+          const irradiation = Math.min(1.0, Math.max(0.0, readNum("paramIrradiation", 0.0)));
           const contrast = readNum("paramContrast", 1.0);
           const blackLift = Math.min(0.5, Math.max(0.0, readNum("paramBlackLift", 0.0)));
           const density = readNum("paramDensity", 0.0);
@@ -2467,7 +2719,23 @@
             bBuf[i] = toLinear[srcBytes[j + 2]];
           }
 
-          // Step 1: Optional Halation in linear light (max-channel so red/blue neon triggers halation)
+          // Step 1a: Optional Irradiation in linear light (lateral photon scattering within emulsion)
+          if (irradiation > 0) {
+            const invScatter = 1.0 - irradiation;
+            const irrSigma = 3.0 * (Math.max(w, h) / 1000.0);
+            const blurTmp = new Float32Array(nPixels);
+            const channels = [rBuf, gBuf, bBuf];
+            for (let c = 0; c < 3; c++) {
+              const buf = channels[c];
+              blurTmp.set(buf);
+              gaussianBlur2D(blurTmp, w, h, irrSigma, getScratch());
+              for (let i = 0; i < nPixels; i++) {
+                buf[i] = invScatter * buf[i] + irradiation * blurTmp[i];
+              }
+            }
+          }
+
+          // Step 1b: Optional Halation in linear light (max-channel so red/blue neon triggers halation)
           if (halationStrength > 0 && halationThresh < 1.0) {
             const thresh = Math.min(0.999, halationThresh);
             const denom = 1.0 - thresh;
