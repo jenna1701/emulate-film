@@ -132,13 +132,17 @@
       gap: 0.45rem;
     }
     .section-title::before {
-      content: "B8";
+      content: "+";
+      display: inline-block;
+      width: 0.9rem;
+      text-align: center;
       color: var(--accent);
-      font-size: 0.75rem;
-      transition: transform 0.15s ease;
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1;
     }
     details[open] > summary .section-title::before {
-      transform: rotate(90deg);
+      content: "\2212";
     }
     .param-section-body {
       padding: 0 0.75rem 0.75rem;
